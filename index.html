@@ -120,6 +120,7 @@
   .menu-conta { position: absolute; right: 0; top: 52px; z-index: 30; width: 240px; padding: 12px;
                 display: flex; flex-direction: column; gap: 10px; background: var(--superficie-2); border: 1px solid var(--borda);
                 border-radius: var(--raio); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  .menu-conta.para-cima { top: auto; bottom: 52px; }
   .menu-conta small { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ---------- diálogos ---------- */
@@ -615,6 +616,14 @@
     check: svg('<path d="M5 12l5 5 9-10"/>', 'stroke-width="2.8"'),
   };
 
+  // Mensagem para a pessoa, no lugar do texto técnico do banco ou do navegador
+  const NAO_EXISTE = 'este item não existe mais. Ele pode ter sido excluído em outro aparelho.';
+  function motivo(error) {
+    if (error.code === '23503' || error.code === 'PGRST116') return NAO_EXISTE;
+    if (/Failed to fetch|NetworkError|Load failed/.test(error.message)) return 'sem conexão com a internet.';
+    return error.message;
+  }
+
   let timerAviso;
   function aviso(msg, erro = false) {
     const t = $('#aviso');
@@ -675,6 +684,13 @@
     const abrir = botao.getAttribute('aria-expanded') !== 'true';
     botao.setAttribute('aria-expanded', String(abrir));
     botao.nextElementSibling.hidden = !abrir;
+    if (!abrir) return;
+    // Sem espaço embaixo (a barra de abas cobre o fim da tela no celular), o menu abre para cima
+    const menu = botao.nextElementSibling;
+    menu.classList.remove('para-cima');
+    const barra = $('.tabbar').getBoundingClientRect();
+    const limite = barra.top > 0 ? barra.top : innerHeight;
+    menu.classList.toggle('para-cima', menu.getBoundingClientRect().bottom > limite && botao.getBoundingClientRect().top > menu.offsetHeight);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenus(); });
 
@@ -770,9 +786,11 @@
     return rotinas.filter(faltaRotina).length + etapasDoDia(etapas, dia).filter(urgente).length;
   }
 
-  // Serve para subir ou descer; fica entre 0 e 100
-  const progressoNumero = (inicial, atual, alvo) =>
-    Math.round(100 * Math.min(1, Math.max(0, (atual - inicial) / (alvo - inicial))));
+  // Serve para subir ou descer; fica entre 0 e 100. Só é 100 quando o alvo foi mesmo atingido.
+  function progressoNumero(inicial, atual, alvo) {
+    const fracao = (atual - inicial) / (alvo - inicial);
+    return fracao >= 1 ? 100 : Math.min(99, Math.round(100 * Math.max(0, fracao)));
+  }
 
   const tempoDaMeta = (meta, hoje) => ({
     passaram: Math.max(0, diffDias(meta.inicio, hoje)),
@@ -797,7 +815,7 @@
   function lerNumero(texto) {
     let s = String(texto ?? '').trim();
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
   }
   const fmtNumero = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -826,6 +844,7 @@
     const password = $('#senha').value;
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) aviso('Não foi possível entrar: ' + error.message, true);
+    else $('#form-login').reset();   // a senha não fica na página para depois do "Sair"
   });
 
   // Redireciona para o Google; na volta o supabase-js lê a sessão da URL e dispara onAuthStateChange
@@ -874,6 +893,7 @@
     esquecerPendentes();
     cadastro = null;
     anotacoes = new Map();
+    rascunhos = new Map();
     hashAplicado = '';
     $('#seletor-dia').hidden = true;
     diasAtras = 0;
@@ -963,27 +983,57 @@
 
   // Desenha de novo a tela que está visível, a partir do estado, sem perder o foco do teclado
   function redesenhar() {
-    if (!usuarioAtual || !carregado) return;
-    const foco = document.activeElement?.dataset?.foco;
+    if (!usuarioAtual) return;
+    if (!carregado) return desenharCarga();
+    const ativo = document.activeElement;
+    const foco = ativo?.dataset?.foco;
+    const cursor = foco && ativo.matches('input, textarea') ? [ativo.selectionStart, ativo.selectionEnd] : null;
+    diaDesenhado = hojeDaMeta();
     if (telaVisivel === 'hoje') desenharHoje();
     if (telaVisivel === 'metas') desenharMetas();
-    if (telaVisivel === 'cadastro') desenharCadastro();
+    if (telaVisivel === 'cadastro' && cadastro) desenharCadastro();
     if (telaVisivel === 'meta') { const rota = lerRota(location.hash); desenharMeta(rota.id, rota.segmento); }
-    if (foco) $(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
+    const novo = foco && $(`[data-foco="${foco}"]`);
+    if (!novo) return;
+    novo.focus({ preventScroll: true });
+    if (cursor) novo.setSelectionRange(...cursor);
   }
 
+  const htmlFalha = (texto, acao) => `<div class="vazio"><p>${texto}</p><button class="botao" type="button" ${acao}>Tentar de novo</button></div>`;
+
+  // Antes da primeira carga terminar, ou se ela falhar
+  function desenharCarga() {
+    const alvo = $({ hoje: '#hoje-corpo', metas: '#lista-metas' }[telaVisivel] ?? '#aba-meta');
+    alvo.innerHTML = cargaFalhou ? htmlFalha('Não foi possível carregar suas metas.', 'data-recarregar') : '<p class="vazio">Carregando…</p>';
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-recarregar]')) { cargaFalhou = false; redesenhar(); recarregar(); }
+    if (e.target.closest('[data-redesenhar]')) redesenhar();
+  });
+
+  // Com o app aberto na virada das 4h, a tela passa para o novo dia
+  let diaDesenhado = null;
+  function conferirDia() {
+    if (usuarioAtual && carregado && diaDesenhado !== hojeDaMeta() && !dialogoAberto() && !editando()) redesenhar();
+  }
+  setInterval(conferirDia, 60000);
+  window.addEventListener('focus', conferirDia);
+
   // ---------- dados ----------
-  let metas, acoes, paradas, marcadas, feitas, checkins, afirmacoes, medicoes, carregado;
+  let metas, acoes, paradas, marcadas, feitas, feitasDesde, historico, checkins, afirmacoes, medicoes, carregado, cargaFalhou;
   function zerarDados() {
     metas = [];
     acoes = [];
     paradas = [];
     marcadas = new Set();      // "acaoId|dia"
     feitas = new Map();        // "acaoId|segunda" -> quantas marcações na semana
+    feitasDesde = '';          // primeira semana que está em feitas; as anteriores vêm do histórico
+    historico = new Map();     // metaId -> [{ acao_id, semana, feitas }], carregado em Progresso
     checkins = new Set();      // dias
     afirmacoes = new Map();    // metaId -> lista em ordem
     medicoes = new Map();      // metaId -> lista por data
     carregado = false;
+    cargaFalhou = false;
   }
   zerarDados();
 
@@ -1018,16 +1068,25 @@
     if (!error || usuario !== usuarioAtual) return;
     desfazer();
     redesenhar();
-    aviso('Não foi possível salvar: ' + error.message, true);
+    aviso('Não foi possível salvar: ' + motivo(error), true);
+    if (motivo(error) === NAO_EXISTE) recarregar();   // tira da tela o que foi excluído em outro aparelho
   }
 
   // Busca tudo o que as telas Hoje e Metas usam. Se algo falhar, o estado anterior continua valendo.
-  async function carregarTudo() {
+  // Duas leituras podem se cruzar (voltar ao app e salvar): só vale o resultado da mais recente.
+  let numeroDaCarga = 0;
+  let cargaMaisRecente = null;
+  function carregarTudo() {
+    cargaMaisRecente = lerTudo(++numeroDaCarga);
+    return cargaMaisRecente;
+  }
+
+  async function lerTudo(numero) {
     const usuario = usuarioAtual;
     while (gravando.size) await Promise.all(gravando.values());
     const escritasAntes = escritas;
     const desde = segundaDe(somarDias(hojeDaMeta(), -7));
-    const respostas = await Promise.all([
+    const lidos = await Promise.all([
       buscarTudo(() => supabase.from('metas').select('*').order('created_at').order('id')),
       buscarTudo(() => supabase.from('acoes').select('*').order('posicao').order('created_at').order('id')),
       buscarTudo(() => supabase.from('paradas').select('meta_id, inicio, fim').order('id')),
@@ -1037,10 +1096,16 @@
       buscarTudo(() => supabase.from('afirmacoes').select('id, meta_id, texto, posicao').order('posicao').order('created_at').order('id')),
     ]);
     if (usuario !== usuarioAtual) return false;
-    const erro = respostas.find((r) => r.error)?.error;
-    if (erro) { aviso('Não foi possível carregar suas metas: ' + erro.message, true); return false; }
+    if (numero !== numeroDaCarga) return cargaMaisRecente;
+    const erro = lidos.find((r) => r.error)?.error;
+    if (erro) {
+      aviso('Não foi possível carregar suas metas: ' + motivo(erro), true);
+      cargaFalhou = true;
+      if (!carregado) redesenhar();
+      return false;
+    }
     if (escritas !== escritasAntes) return carregarTudo();   // algo foi marcado durante a leitura
-    const [rMetas, rAcoes, rParadas, rMedicoes, rMarcacoes, rCheckins, rAfirmacoes] = respostas.map((r) => r.data);
+    const [rMetas, rAcoes, rParadas, rMedicoes, rMarcacoes, rCheckins, rAfirmacoes] = lidos.map((r) => r.data);
     metas = rMetas;
     acoes = rAcoes;
     paradas = rParadas;
@@ -1048,6 +1113,7 @@
     afirmacoes = agruparPorMeta(rAfirmacoes);
     checkins = new Set(rCheckins.map((c) => c.data));
     marcadas = new Set(rMarcacoes.map((m) => `${m.acao_id}|${m.data}`));
+    feitasDesde = desde;
     feitas = new Map();
     rMarcacoes.forEach((m) => {
       const chave = `${m.acao_id}|${segundaDe(m.data)}`;
@@ -1143,7 +1209,7 @@
       acao: 'Trocar',
     })) return false;
     const { error } = await supabase.rpc('definir_principal', { p_meta_id: id });
-    if (error) aviso('Não foi possível trocar a meta principal: ' + error.message, true);
+    if (error) aviso('Não foi possível trocar a meta principal: ' + motivo(error), true);
     else aviso('Meta principal definida!');
     await recarregar();
     return !error;
@@ -1156,7 +1222,7 @@
       acao: 'Concluir meta',
     })) return false;
     const { error } = await supabase.rpc('mudar_status', { p_meta_id: id, p_status: status, p_hoje: hojeDaMeta() });
-    if (error) aviso('Não foi possível mudar a meta: ' + error.message, true);
+    if (error) aviso('Não foi possível mudar a meta: ' + motivo(error), true);
     else aviso({ ativa: 'Meta reativada!', pausada: 'Meta pausada.', concluida: 'Meta concluída!' }[status]);
     await recarregar();
     return !error;
@@ -1178,7 +1244,7 @@
     const { error } = await supabase.from('metas').delete().eq('id', id);
     if (!error && lerRota(location.hash)?.id === id) history.replaceState(null, '', '#metas');
     await recarregar();
-    if (error) aviso('Não foi possível excluir a meta: ' + error.message, true);
+    if (error) aviso('Não foi possível excluir a meta: ' + motivo(error), true);
     else aviso('Meta excluída.');
     return !error;
   }
@@ -1244,7 +1310,7 @@
       await recarregar();
       return mostrarErroDialogo('#erro-meta', 'Outra meta já virou a principal. Salve de novo para trocar.');
     }
-    if (error) return mostrarErroDialogo('#erro-meta', 'Não foi possível salvar: ' + error.message);
+    if (error) return mostrarErroDialogo('#erro-meta', 'Não foi possível salvar: ' + motivo(error));
     const nova = !metaEmEdicao;
     $('#dialogo-meta').close();
     aviso(nova ? 'Meta criada!' : 'Meta salva!');
@@ -1383,8 +1449,16 @@
 
   $('#hoje-corpo').addEventListener('click', (e) => {
     const botao = e.target.closest('[data-marcar-rotina]');
-    if (botao) alternarMarcacao(botao.dataset.marcarRotina, botao.dataset.dia);
+    if (botao && !virouODia(botao.dataset.dia)) alternarMarcacao(botao.dataset.marcarRotina, botao.dataset.dia);
   });
+
+  // Toque em uma tela desenhada antes da virada das 4h: mostra o novo dia em vez de gravar no anterior
+  function virouODia(dia) {
+    if (telaVisivel !== 'hoje' || dia === diaSelecionado()) return false;
+    redesenhar();
+    aviso('O dia virou. Confira e marque de novo.');
+    return true;
+  }
 
   async function alternarMarcacao(acaoId, dia) {
     const chave = `${acaoId}|${dia}`;
@@ -1471,11 +1545,16 @@
     respostas = new Map();
   }
 
+  let edicoesDeRespostas = 0;   // muda a cada tecla e a cada gravação
+
+  // Devolve 'ok', 'falhou' ou 'velho': a leitura que cruzou com uma edição não pode trocar o texto novo pelo antigo
   async function carregarRespostas(metaId) {
+    const antes = edicoesDeRespostas;
     const { data, error } = await supabase.from('respostas').select('pergunta, resposta').eq('meta_id', metaId);
-    if (error) { aviso('Não foi possível carregar as respostas: ' + error.message, true); return false; }
+    if (error) { aviso('Não foi possível carregar as respostas: ' + motivo(error), true); return 'falhou'; }
+    if (antes !== edicoesDeRespostas || pendentes.size) return 'velho';
     respostas.set(metaId, Object.fromEntries(data.map((r) => [r.pergunta, r.resposta])));
-    return true;
+    return 'ok';
   }
 
   const contarRespondidas = (metaId) => PERGUNTAS.filter((p) => respostas.get(metaId)?.[p.chave]?.trim()).length;
@@ -1488,7 +1567,7 @@
     const campo = (p) => leitura
       ? `<div class="campo"><span class="rotulo-campo">${p.texto}</span><p class="resposta-lida">${dadas[p.chave] ? esc(dadas[p.chave]) : 'Sem resposta'}</p></div>`
       : `<div class="campo"><label for="p-${p.chave}">${p.texto}</label>
-          <textarea id="p-${p.chave}" rows="2" data-pergunta="${p.chave}" data-meta="${metaId}">${esc(dadas[p.chave] ?? '')}</textarea>
+          <textarea id="p-${p.chave}" rows="2" data-pergunta="${p.chave}" data-meta="${metaId}" data-foco="p-${p.chave}">${esc(dadas[p.chave] ?? '')}</textarea>
           <div class="estado-salvo" data-estado="${p.chave}" aria-live="polite"></div></div>`;
     container.innerHTML = `<p class="dica" data-respondidas>${textoRespondidas(metaId)}</p>
       ${(tema ? [tema] : TEMAS).map((t) => `
@@ -1508,6 +1587,7 @@
   document.addEventListener('input', (e) => {
     const { pergunta: chave, meta: metaId } = e.target.dataset;
     if (!chave) return;
+    edicoesDeRespostas++;
     pendentes.set(`${metaId}|${chave}`, { metaId, chave, texto: e.target.value });
     respostas.set(metaId, { ...respostas.get(metaId), [chave]: e.target.value });
     mostrarEstadoResposta(chave, '');
@@ -1544,6 +1624,7 @@
       if (!mudou) mostrarEstadoResposta(p.chave, error ? 'falhou' : 'salvo');
       return !error;
     }));
+    edicoesDeRespostas++;
     return gravados.every(Boolean);
   }
 
@@ -1570,7 +1651,10 @@
     };
     if (respostas.has(metaId)) montar(); else container.innerHTML = '<p class="dica">Carregando…</p>';
     // Busca de novo para pegar o que mudou em outro aparelho, sem trocar o que está sendo digitado
-    if (await carregarRespostas(metaId) && container.isConnected && !pendentes.size && !editando()) montar();
+    const resultado = await carregarRespostas(metaId);
+    if (!container.isConnected) return;
+    if (resultado === 'ok' && !editando()) montar();
+    if (resultado === 'falhou' && !respostas.has(metaId)) container.innerHTML = htmlFalha('Não foi possível carregar as respostas.', 'data-redesenhar');
   };
 
   // ---------- plano de ação ----------
@@ -1642,6 +1726,7 @@
     if (e.target.closest('[data-nova-rotina]')) return abrirDialogoRotina(metaId);
     if (e.target.closest('[data-nova-etapa]')) return abrirDialogoEtapa(metaId);
     const marcarE = e.target.closest('[data-marcar-etapa]');
+    if (marcarE && virouODia(marcarE.dataset.dia)) return;
     if (marcarE) return alternarEtapa(marcarE.dataset.marcarEtapa, marcarE.dataset.dia);
     const botao = e.target.closest('[data-acao-plano]');
     const acao = botao && acaoPorId(botao.dataset.id);
@@ -1658,7 +1743,7 @@
   async function reordenar(tabela, grupos) {
     const respostasBanco = await Promise.all(grupos.map((ids, i) => supabase.from(tabela).update({ posicao: i }).in('id', ids)));
     const erro = respostasBanco.find((r) => r.error)?.error;
-    if (erro) aviso('Não foi possível mudar a ordem: ' + erro.message, true);
+    if (erro) aviso('Não foi possível mudar a ordem: ' + motivo(erro), true);
     await recarregar();
   }
   function trocarDeLugar(lista, i, sentido) {
@@ -1672,6 +1757,12 @@
       ? agruparRotinas(rotinasDa(acao.meta_id), hojeDaMeta()).filter((g) => !g.encerrada).map((g) => g.versoes.map((v) => v.id))
       : etapasDa(acao.meta_id).map((e) => [e.id]);
     reordenar('acoes', trocarDeLugar(grupos, grupos.findIndex((ids) => ids.includes(acao.id)), sentido));
+  }
+
+  // Alteração que confere se a linha ainda existe: sem isso, editar algo já excluído pareceria ter salvado
+  async function alterar(tabela, ids, dados) {
+    const { data, error } = await supabase.from(tabela).update(dados).in('id', ids).select('id');
+    return { error: error ?? (data.length ? null : { code: 'PGRST116', message: NAO_EXISTE }) };
   }
 
   const proximaPosicao = (lista) => Math.max(-1, ...lista.map((x) => x.posicao)) + 1;
@@ -1714,7 +1805,7 @@
     const { error, msg } = id ? await alterarRotina(grupoDaRotina(id), titulo, frequencia) : await supabase.from('acoes').insert({
       meta_id: metaId, tipo: 'rotina', titulo, ...frequencia, inicio: hojeDaMeta(), posicao: proximaPosicao(rotinasDa(metaId)) });
     botao.disabled = false;
-    if (error) return mostrarErroDialogo('#erro-rotina', 'Não foi possível salvar: ' + error.message);
+    if (error) return mostrarErroDialogo('#erro-rotina', 'Não foi possível salvar: ' + motivo(error));
     $('#dialogo-rotina').close();
     await recarregar();
     aviso(msg ?? (id ? 'Rotina salva!' : 'Rotina criada!'));
@@ -1724,7 +1815,7 @@
   async function alterarRotina(grupo, titulo, frequencia) {
     const { atual, futura, versoes } = grupo;
     if (titulo !== atual.titulo) {
-      const { error } = await supabase.from('acoes').update({ titulo }).in('id', versoes.map((v) => v.id));
+      const { error } = await alterar('acoes', versoes.map((v) => v.id), { titulo });
       if (error) return { error };
     }
     if (mesmaFrequencia(frequencia, futura ?? atual)) return {};
@@ -1744,10 +1835,10 @@
     const { atual, futura } = grupoDaRotina(id);
     if (futura) {
       const { error } = await supabase.from('acoes').delete().eq('id', futura.id);
-      if (error) return aviso('Não foi possível encerrar: ' + error.message, true);
+      if (error) return aviso('Não foi possível encerrar: ' + motivo(error), true);
     }
     const { error } = await supabase.from('acoes').update({ fim: hojeDaMeta() }).eq('id', atual.id);
-    if (error) aviso('Não foi possível encerrar: ' + error.message, true); else aviso('Rotina encerrada.');
+    if (error) aviso('Não foi possível encerrar: ' + motivo(error), true); else aviso('Rotina encerrada.');
     await recarregar();
   }
 
@@ -1761,7 +1852,7 @@
     })) return;
     const ids = rotina ? grupoDaRotina(acao.id).versoes.map((v) => v.id) : [acao.id];
     const { error } = await supabase.from('acoes').delete().in('id', ids);
-    if (error) aviso('Não foi possível excluir: ' + error.message, true); else aviso(rotina ? 'Rotina excluída.' : 'Etapa excluída.');
+    if (error) aviso('Não foi possível excluir: ' + motivo(error), true); else aviso(rotina ? 'Rotina excluída.' : 'Etapa excluída.');
     await recarregar();
   }
 
@@ -1781,10 +1872,10 @@
     const { metaId, id } = etapaEmEdicao;
     const botao = e.currentTarget;
     botao.disabled = true;
-    const { error } = id ? await supabase.from('acoes').update(dados).eq('id', id)
+    const { error } = id ? await alterar('acoes', [id], dados)
       : await supabase.from('acoes').insert({ ...dados, meta_id: metaId, tipo: 'etapa', posicao: proximaPosicao(etapasDa(metaId)) });
     botao.disabled = false;
-    if (error) return mostrarErroDialogo('#erro-etapa', 'Não foi possível salvar: ' + error.message);
+    if (error) return mostrarErroDialogo('#erro-etapa', 'Não foi possível salvar: ' + motivo(error));
     $('#dialogo-etapa').close();
     await recarregar();
     aviso(id ? 'Etapa salva!' : 'Etapa criada!');
@@ -1799,7 +1890,7 @@
       chave: `etapa|${etapaId}`,
       aplicar: () => { etapa.concluida_em = depois; },
       desfazer: () => { etapa.concluida_em = antes; },
-      gravar: () => supabase.from('acoes').update({ concluida_em: depois }).eq('id', etapaId),
+      gravar: () => alterar('acoes', [etapaId], { concluida_em: depois }),
     });
   }
 
@@ -1817,22 +1908,37 @@
         ${leitura ? '' : htmlMenu('Opções da afirmação', item(a.id, 'editar', 'Editar') + (i ? item(a.id, 'subir', 'Mover para cima') : '')
           + (i < lista.length - 1 ? item(a.id, 'descer', 'Mover para baixo') : '') + item(a.id, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul>` : ''}
       ${leitura ? '' : `<form class="nova-afirmacao" data-form-afirmacao="${metaId}">
-        <input id="nova-afirmacao" type="text" autocomplete="off" placeholder="Eu cuido da minha saúde todos os dias" aria-label="Nova afirmação" data-foco="nova-afirmacao">
+        <input id="nova-afirmacao" type="text" value="${esc(rascunhos.get(metaId) ?? '')}" data-rascunho="${metaId}" autocomplete="off" placeholder="Eu cuido da minha saúde todos os dias" aria-label="Nova afirmação" data-foco="nova-afirmacao">
         <button class="botao" type="submit">Adicionar</button></form>`}`;
   }
 
-  // Devolve false só se a gravação falhar; campo vazio não é erro
-  async function adicionarAfirmacao(metaId) {
-    const campo = $('#nova-afirmacao');
-    const texto = campo?.value.trim();
-    if (!texto) return true;
-    if (campo.disabled) return false;   // já está sendo gravada
-    campo.disabled = true;
+  // O que está digitado em "Nova afirmação" fica guardado: a tela pode ser redesenhada enquanto a pessoa escreve
+  let rascunhos = new Map();   // metaId -> texto
+  document.addEventListener('input', (e) => { if (e.target.dataset.rascunho) rascunhos.set(e.target.dataset.rascunho, e.target.value); });
+  function mudarRascunho(metaId, texto) {
+    rascunhos.set(metaId, texto);
+    const campo = $(`[data-rascunho="${metaId}"]`);
+    if (campo) campo.value = texto;
+  }
+
+  // Uma por vez, na ordem em que foram escritas. Devolve false só se alguma gravação falhar.
+  let filaDeAfirmacoes = Promise.resolve(true);
+  function adicionarAfirmacao(metaId) {
+    const texto = (rascunhos.get(metaId) ?? '').trim();
+    if (!texto) return filaDeAfirmacoes;
+    mudarRascunho(metaId, '');   // o campo fica livre para a próxima
+    filaDeAfirmacoes = filaDeAfirmacoes.then(() => gravarAfirmacao(metaId, texto));
+    return filaDeAfirmacoes;
+  }
+  async function gravarAfirmacao(metaId, texto) {
+    const usuario = usuarioAtual;
     const { error } = await supabase.from('afirmacoes').insert({ meta_id: metaId, texto, posicao: proximaPosicao(afirmacoes.get(metaId) ?? []) });
-    campo.disabled = false;
-    campo.focus();
-    if (error) { aviso('Não foi possível salvar a afirmação: ' + error.message, true); return false; }
-    campo.value = '';
+    if (usuario !== usuarioAtual) return false;
+    if (error) {
+      mudarRascunho(metaId, `${texto} ${rascunhos.get(metaId) ?? ''}`.trim());
+      aviso('Não foi possível salvar a afirmação: ' + motivo(error), true);
+      return false;
+    }
     await recarregar();
     return true;
   }
@@ -1861,15 +1967,15 @@
     }
     if (fazer === 'excluir' && await confirmar({ titulo: 'Excluir esta afirmação?', texto: afirmacao.texto, acao: 'Excluir', perigo: true })) {
       const { error } = await supabase.from('afirmacoes').delete().eq('id', afirmacao.id);
-      if (error) aviso('Não foi possível excluir: ' + error.message, true);
+      if (error) aviso('Não foi possível excluir: ' + motivo(error), true);
       await recarregar();
     }
   });
   $('#salvar-afirmacao').addEventListener('click', async () => {
     const texto = $('#afirmacao-texto').value.trim();
     if (!texto) return mostrarErroDialogo('#erro-afirmacao', 'Escreva a afirmação.');
-    const { error } = await supabase.from('afirmacoes').update({ texto }).eq('id', afirmacaoEmEdicao);
-    if (error) return mostrarErroDialogo('#erro-afirmacao', 'Não foi possível salvar: ' + error.message);
+    const { error } = await alterar('afirmacoes', [afirmacaoEmEdicao], { texto });
+    if (error) return mostrarErroDialogo('#erro-afirmacao', 'Não foi possível salvar: ' + motivo(error));
     $('#dialogo-afirmacao').close();
     await recarregar();
   });
@@ -1918,15 +2024,24 @@
     ]);
     if (usuario !== usuarioAtual) return false;
     const erro = semanas.error ?? notas.error;
-    if (erro) { aviso('Não foi possível carregar o progresso: ' + erro.message, true); return false; }
-    semanas.data.forEach((s) => feitas.set(`${s.acao_id}|${s.semana}`, s.feitas));
+    if (erro) { aviso('Não foi possível carregar o progresso: ' + motivo(erro), true); return false; }
+    historico.set(metaId, semanas.data);
     anotacoes.set(metaId, notas.data);
     return true;
   }
 
+  // Semanas recentes vêm das marcações (mudam na hora); as anteriores, do histórico somado no banco
+  const feitasDa = (metaId) => new Map([
+    ...(historico.get(metaId) ?? []).filter((s) => s.semana < feitasDesde).map((s) => [`${s.acao_id}|${s.semana}`, s.feitas]),
+    ...feitas,
+  ]);
+
   desenharSegmento.progresso = async (container, metaId) => {
-    if (anotacoes.has(metaId)) desenharProgresso(container, metaId); else container.innerHTML = '<p class="dica">Carregando…</p>';
-    if (await carregarProgresso(metaId) && container.isConnected) desenharProgresso(container, metaId);
+    if (historico.has(metaId)) desenharProgresso(container, metaId); else container.innerHTML = '<p class="dica">Carregando…</p>';
+    const ok = await carregarProgresso(metaId);
+    if (!container.isConnected) return;
+    if (ok) desenharProgresso(container, metaId);
+    else if (!historico.has(metaId)) container.innerHTML = htmlFalha('Não foi possível carregar o progresso.', 'data-redesenhar');
   };
 
   // Semanas fechadas que tinham algo previsto, da mais antiga para a mais recente
@@ -1934,8 +2049,9 @@
     const meta = metaPorId(metaId);
     const rotinas = rotinasDa(metaId);
     const atual = segundaDe(hojeDaMeta());
+    const somas = feitasDa(metaId);
     return Array.from({ length: SEMANAS_NO_GRAFICO }, (_, i) => somarDias(atual, -7 * (SEMANAS_NO_GRAFICO - i)))
-      .map((segunda) => ({ segunda, ...resumoSemana(rotinas, segunda, meta, paradasDa(metaId), feitas) }))
+      .map((segunda) => ({ segunda, ...resumoSemana(rotinas, segunda, meta, paradasDa(metaId), somas) }))
       .filter((s) => s.total)
       .map((s) => ({ segunda: s.segunda, pct: Math.round(100 * s.fez / s.total), fez: s.fez, total: s.total }));
   }
@@ -2012,8 +2128,8 @@
     const rotinas = rotinasDa(metaId);
     const etapas = etapasDa(metaId);
     const semana = resumoSemana(rotinas, segundaDe(hoje), meta, paradasDa(metaId), feitas);
-    const media = constancia(rotinas, hoje, meta, paradasDa(metaId), feitas);
-    const { passaram } = tempoDaMeta(meta, hoje);
+    const media = constancia(rotinas, hoje, meta, paradasDa(metaId), feitasDa(metaId));
+    const { passaram } = tempoDaMeta(meta, meta.concluida_em ?? hoje);   // na meta concluída, o tempo parou
     const fechadas = semanasFechadas(metaId);
     const stat = (rotulo, valor, nota = '') => `<div class="stat"><span>${rotulo}</span><b>${valor}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
     const notas = anotacoes.get(metaId) ?? [];
@@ -2060,7 +2176,7 @@
     let { error } = await supabase.from('medicoes').upsert({ meta_id: metaId, data, valor }, { onConflict: 'meta_id,data' });
     if (!error && antiga && antiga !== data) ({ error } = await supabase.from('medicoes').delete().eq('meta_id', metaId).eq('data', antiga));
     botao.disabled = false;
-    if (error) return mostrarErroDialogo('#erro-medicao', 'Não foi possível salvar: ' + error.message);
+    if (error) return mostrarErroDialogo('#erro-medicao', 'Não foi possível salvar: ' + motivo(error));
     $('#dialogo-medicao').close();
     await recarregar();
     aviso('Medição salva!');
@@ -2083,10 +2199,10 @@
     const { metaId, id } = anotacaoEmEdicao;
     const botao = e.currentTarget;
     botao.disabled = true;
-    const { error } = id ? await supabase.from('anotacoes').update(dados).eq('id', id)
+    const { error } = id ? await alterar('anotacoes', [id], dados)
       : await supabase.from('anotacoes').insert({ ...dados, meta_id: metaId });
     botao.disabled = false;
-    if (error) return mostrarErroDialogo('#erro-anotacao', 'Não foi possível salvar: ' + error.message);
+    if (error) return mostrarErroDialogo('#erro-anotacao', 'Não foi possível salvar: ' + motivo(error));
     $('#dialogo-anotacao').close();
     await recarregar();
     aviso('Anotação salva!');
@@ -2107,7 +2223,7 @@
   async function excluirRegistro(titulo, apagar) {
     if (!await confirmar({ titulo, texto: 'Não dá para desfazer.', acao: 'Excluir', perigo: true })) return;
     const { error } = await apagar();
-    if (error) aviso('Não foi possível excluir: ' + error.message, true); else aviso('Excluído.');
+    if (error) aviso('Não foi possível excluir: ' + motivo(error), true); else aviso('Excluído.');
     await recarregar();
   }
 
@@ -2159,8 +2275,19 @@
     tela.desenhar($('#cadastro-corpo'), metaId, parte);
   }
 
+  // Salva o que falta antes de sair do passo; devolve se dá para seguir. Um toque por vez.
+  let saindoDoPasso = false;
+  async function terminarPasso() {
+    if (saindoDoPasso) return false;
+    saindoDoPasso = true;
+    const { metaId } = cadastro;
+    const ok = await podeSair() && await adicionarAfirmacao(metaId);
+    saindoDoPasso = false;
+    return ok && cadastro?.metaId === metaId;   // a pessoa pode ter ido para outra tela enquanto salvava
+  }
+
   async function mudarPasso(sentido) {
-    if (!await podeSair() || !cadastro || !await adicionarAfirmacao(cadastro.metaId)) return;
+    if (!await terminarPasso()) return;
     let { passo, parte } = cadastro;
     parte += sentido;
     if (parte < 0) { passo--; parte = PASSOS[passo].partes - 1; }
@@ -2179,7 +2306,7 @@
   }
 
   async function deixarParaDepois() {
-    if (await podeSair() && cadastro && await adicionarAfirmacao(cadastro.metaId) && cadastro) encerrarCadastro(false);
+    if (await terminarPasso()) encerrarCadastro(false);
   }
 
   $('#aba-cadastro').addEventListener('click', (e) => {
@@ -2245,6 +2372,7 @@
     // progresso
     igual(progressoNumero(90, 86, 80), 40, 'número desce');
     igual(progressoNumero(90, 92, 80), 0, 'número voltou');
+    igual(progressoNumero(0, 9950, 10000), 99, 'número quase lá');
     igual(progressoNumero(0, 12000, 10000), 100, 'número passou');
     igualJson(tempoDaMeta({ inicio: '2026-12-28', prazo: '2027-12-28' }, '2027-01-05'), { passaram: 8, faltam: 357 }, 'tempo');
     igualJson(tempoDaMeta({ inicio: '2026-12-28', prazo: null }, '2027-01-05'), { passaram: 8, faltam: null }, 'sem prazo');
@@ -2258,6 +2386,7 @@
     igual(lerNumero('10.000'), 10000, 'milhar');
     igual(lerNumero('1.234,56'), 1234.56, 'milhar e vírgula');
     igual(lerNumero('86.5'), 86.5, 'ponto decimal');
+    igual(lerNumero('0.500'), 0.5, 'zero ponto não é milhar');
     igual(lerNumero('oitenta'), null, 'texto');
     igual(textoFrequencia({ dias_semana: [5, 1, 3] }), 'seg, qua e sex', 'dias');
     igual(textoFrequencia({ dias_semana: todos }), 'todos os dias', 'todo dia');

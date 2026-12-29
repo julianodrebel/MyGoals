@@ -32,7 +32,7 @@ Localize a seção com busca (`grep -n`) e leia só o trecho necessário.
 ## Convenções de código
 
 - **Nomes em português**, inclusive as tabelas e colunas do banco. 2 espaços, aspas simples, ponto e vírgula.
-- **`carregarX()`** busca do Supabase; **`desenharX()`** renderiza a partir do estado. O estado fica em `let` no módulo, e **toda variável nova entra em `limparEstado()`** (ou em `zerarDados()`, que ele chama).
+- **`carregarX()`** busca do Supabase; **`desenharX()`** renderiza a partir do estado. O estado fica em `let` no módulo, e **toda variável com dados da pessoa entra em `limparEstado()`** (ou em `zerarDados()`, que ele chama).
 - Renderização com template string e `innerHTML`. **Todo texto digitado pela pessoa passa por `esc()`.**
 - Listas dinâmicas usam delegação de eventos com `data-*`. Menus ⋯ são feitos por `htmlMenu()`.
 - Depois de gravar por formulário: `recarregar()`. Marcações (rotina, etapa, check-in) usam `gravarOtimista()`: a tela muda antes, volta atrás se falhar e ignora outro toque enquanto grava.
@@ -74,7 +74,10 @@ Schema **`metas`**. O script completo e idempotente está no `README.md`.
 - **Check-in só da principal e só no dia.** Rotinas e etapas podem ser marcadas até 7 dias atrás. O dia escolhido fica como distância (`diasAtras`), para acompanhar a virada do dia.
 - **Respostas da identidade** são gravadas 1 s depois da última tecla, ao sair do campo e antes de trocar de tela. Se falhar, a tela pergunta "Sair sem salvar?".
 - **O `#` da URL** pode ser a sessão que o Google devolve: `aplicarRota()` não faz nada sem usuário logado, e `lerRota()` devolve `null` para o que não é tela do app.
-- **Carregamento e escrita juntos:** `carregarTudo()` espera as marcações em andamento e lê de novo se algo foi marcado durante a leitura.
+- **Carregamento e escrita juntos:** `carregarTudo()` espera as marcações em andamento e lê de novo se algo foi marcado durante a leitura. Quando duas leituras se cruzam, só vale a mais recente.
+- **Constância:** `feitas` tem só as marcações recentes; as semanas antigas ficam em `historico`. Use `feitasDa(metaId)` para juntar as duas.
+- **A tela pode ser redesenhada enquanto a pessoa escreve.** Campos fora de diálogo precisam de `data-foco` e do texto guardado no estado (`rascunhos`, `respostas`).
+- **Editar uma linha** usa `alterar()`, que avisa se ela foi excluída em outro aparelho. Erros passam por `motivo()`.
 
 ## Git e fluxo de trabalho
 
