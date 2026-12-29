@@ -160,7 +160,35 @@
   .recolhida summary::-webkit-details-marker { display: none; }
   .recolhida summary svg { transition: transform .2s; }
   .recolhida[open] summary svg { transform: rotate(180deg); }
-  .menu-conta .botao.perigo { border-color: var(--erro); }
+
+  /* ---------- hoje ---------- */
+  .seletor-dia { display: flex; align-items: center; border: 1px solid var(--borda); border-radius: 23px; background: var(--superficie); }
+  .seletor-dia span { font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; white-space: nowrap; min-width: 84px; text-align: center; }
+  .meta-principal { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; text-decoration: none; color: var(--texto);
+                    background: var(--destaque-fundo); border: 2px solid var(--destaque); }
+  .meta-principal .sobretitulo { color: var(--destaque); }
+  .meta-principal h2 { font-family: var(--fonte-titulo); font-size: 34px; font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+  .meta-principal .rodape { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 15px; color: var(--texto-2); }
+  .meta-principal .rodape b { font-family: var(--fonte-titulo); font-size: 18px; color: var(--texto); font-variant-numeric: tabular-nums; }
+  .convite { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .convite .botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .convite.atraso p { color: var(--desce); font-weight: 600; }
+  .vazio-hoje { padding: 24px 0; display: flex; flex-direction: column; gap: 16px; }
+  .vazio-hoje h2 { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .escolha { display: flex; flex-direction: column; gap: 8px; }
+  .escolha .botao { justify-content: flex-start; min-height: 56px; padding: 10px 18px; text-align: left; overflow-wrap: anywhere; }
+  .outro-dia { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--desce); font-size: 15px; }
+
+  /* ---------- detalhe da meta ---------- */
+  .topo-meta { display: flex; align-items: flex-start; gap: 4px; padding: 16px 0 12px; }
+  .topo-meta .voltar { margin-left: -12px; text-decoration: none; }
+  .topo-meta .titulo { flex: 1; min-width: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .topo-meta h1 { font-family: var(--fonte-titulo); font-size: 28px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+  .topo-meta .motivo { color: var(--texto-2); white-space: pre-line; overflow-wrap: anywhere; }
+  .segmentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px;
+               border-radius: 16px; background: var(--superficie); border: 1px solid var(--borda); }
+  .segmentos a { display: grid; place-items: center; min-height: 44px; border-radius: 12px; color: var(--suave); font-weight: 600; text-decoration: none; }
+  .segmentos a[aria-current] { background: var(--superficie-2); color: var(--texto); }
 
   #aviso { position: fixed; left: 50%; bottom: calc(var(--altura-nav) + var(--seguro-baixo) + 16px); z-index: 40;
            transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
@@ -235,6 +263,11 @@
         <header class="pagina-topo">
           <div class="topo-linha">
             <h1>Hoje</h1>
+            <div id="seletor-dia" class="seletor-dia" hidden>
+              <button id="dia-antes" class="icone" type="button" aria-label="Dia anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <span id="dia-texto" aria-live="polite"></span>
+              <button id="dia-depois" class="icone" type="button" aria-label="Dia seguinte"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
             <div class="conta">
               <button id="avatar" class="avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Conta"></button>
               <div id="menu-conta" class="menu-conta" hidden>
@@ -638,6 +671,9 @@
     $('#hoje-corpo').innerHTML = '';
     $('#lista-metas').innerHTML = '';
     $('#aba-meta').innerHTML = '';
+    $('#seletor-dia').hidden = true;
+    diasAtras = 0;
+    telaAnterior = 'hoje';
   }
 
   async function mostrarTela(session) {
@@ -645,6 +681,8 @@
     $('#tela-login').hidden = logado;
     $('#tela-app').hidden = !logado;
     if (!logado) {
+      // Só ao sair: antes do login, o # pode ser a sessão que o Google devolveu
+      if (usuarioAtual) history.replaceState(null, '', location.pathname + location.search);
       usuarioAtual = null;
       limparEstado();
       return;
@@ -656,27 +694,63 @@
     const email = session.user.email ?? '';
     $('#usuario').textContent = email;
     $('#avatar').textContent = (email[0] ?? '?').toUpperCase();
-    abrirAba('hoje');
+    aplicarRota();
     await carregarTudo();
-    if (usuarioAtual === session.user.id) redesenhar();
+    if (usuarioAtual === session.user.id) aplicarRota();
   }
 
+  // Ao voltar para o app, busca o que mudou em outro aparelho, sem mexer no que está sendo editado
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !usuarioAtual || dialogoAberto() || editando()) return;
+    if (await carregarTudo() && !dialogoAberto() && !editando()) aplicarRota();
+  });
+  const editando = () => Boolean(document.activeElement?.closest('#tela-app input, #tela-app textarea'));
+
   // ---------- rotas ----------
-  $$('[data-aba]').forEach((b) => b.addEventListener('click', () => abrirAba(b.dataset.aba)));
+  $$('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara('#' + b.dataset.aba)));
+  window.addEventListener('hashchange', aplicarRota);
+
+  function irPara(hash) {
+    if (location.hash === hash) aplicarRota(); else location.hash = hash;
+  }
+  // Troca de endereço sem criar um passo no "voltar" do navegador
+  function trocarRota(hash) {
+    history.replaceState(null, '', hash);
+    aplicarRota();
+  }
+
+  // Mostra a tela do endereço. Sem sessão não faz nada: o # pode ser a volta do login do Google
+  function aplicarRota() {
+    if (!usuarioAtual) return;
+    const rota = lerRota(location.hash);
+    if (!rota) return trocarRota('#hoje');
+    if (rota.tela === 'meta' && carregado && !metaPorId(rota.id)) {
+      aviso('Essa meta não existe mais.', true);
+      return trocarRota('#metas');
+    }
+    if (rota.tela !== 'meta') telaAnterior = rota.tela;
+    abrirAba(rota.tela);
+  }
+
+  let telaVisivel = null;
+  let telaAnterior = 'hoje';   // para onde o "voltar" do detalhe leva
 
   function abrirAba(nome) {
     $$('.nav-botao').forEach((b) => {
-      if (b.dataset.aba === nome) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.aba === (nome === 'meta' ? telaAnterior : nome)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     $$('.aba').forEach((s) => { s.hidden = s.id !== 'aba-' + nome; });
-    window.scrollTo(0, 0);
+    if (telaVisivel !== nome) window.scrollTo(0, 0);
+    telaVisivel = nome;
     redesenhar();
   }
 
   // Desenha de novo a tela que está visível, a partir do estado
   function redesenhar() {
     if (!usuarioAtual || !carregado) return;
-    if (!$('#aba-metas').hidden) desenharMetas();
+    if (telaVisivel === 'hoje') desenharHoje();
+    if (telaVisivel === 'metas') desenharMetas();
+    if (telaVisivel === 'meta') { const rota = lerRota(location.hash); desenharMeta(rota.id, rota.segmento); }
   }
 
   // ---------- dados ----------
@@ -744,7 +818,7 @@
   // Depois de gravar: busca de novo e redesenha
   async function recarregar() {
     const ok = await carregarTudo();
-    if (ok) redesenhar();
+    if (ok) aplicarRota();
     return ok;
   }
 
@@ -846,6 +920,12 @@
     return !error;
   }
 
+  // Atalhos que abrem uma meta
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-abrir-meta]');
+    if (botao) irPara(`#meta/${botao.dataset.abrirMeta}`);
+  });
+
   async function excluirMeta(id) {
     if (!await confirmar({
       titulo: 'Excluir esta meta?',
@@ -854,16 +934,17 @@
       perigo: true,
     })) return false;
     const { error } = await supabase.from('metas').delete().eq('id', id);
+    if (!error && lerRota(location.hash)?.id === id) history.replaceState(null, '', '#metas');
+    await recarregar();
     if (error) aviso('Não foi possível excluir a meta: ' + error.message, true);
     else aviso('Meta excluída.');
-    await recarregar();
     return !error;
   }
 
   // ---------- editor de meta ----------
   let metaEmEdicao = null;   // id, ou null para meta nova
 
-  $('#nova-meta').addEventListener('click', () => abrirDialogoMeta());
+  document.addEventListener('click', (e) => { if (e.target.closest('#nova-meta, [data-nova-meta]')) abrirDialogoMeta(); });
 
   function abrirDialogoMeta(id) {
     const meta = id ? metaPorId(id) : null;
@@ -927,6 +1008,114 @@
     aviso(nova ? 'Meta criada!' : 'Meta salva!');
     await recarregar();
     if (quer && !direto) await tornarPrincipal(data.id);
+  });
+
+  // ---------- hoje ----------
+  const MAX_DIAS_ATRAS = 7;
+  let diasAtras = 0;   // guardado como distância, para "hoje" acompanhar a virada do dia
+  const diaSelecionado = () => somarDias(hojeDaMeta(), -diasAtras);
+  const fmtDiaCurto = (dia) => `${NOMES_DIAS[diaSemana(dia) - 1]}, ${Number(dia.slice(8))} ${MESES[Number(dia.slice(5, 7)) - 1]}`;
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  function mudarDia(n) {
+    diasAtras = Math.min(MAX_DIAS_ATRAS, Math.max(0, n));
+    desenharHoje();
+  }
+  $('#dia-antes').addEventListener('click', () => mudarDia(diasAtras + 1));
+  $('#dia-depois').addEventListener('click', () => mudarDia(diasAtras - 1));
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-voltar-hoje]')) mudarDia(0); });
+
+  function textoPrazo(meta) {
+    const hoje = hojeDaMeta();
+    const comeca = diffDias(hoje, meta.inicio);
+    if (comeca > 0) return `Começa em ${plural(comeca, 'dia', 'dias')}`;
+    const { faltam } = tempoDaMeta(meta, hoje);
+    if (faltam === null || faltam < 0) return '';
+    return faltam === 0 ? 'Vence hoje' : `${faltam === 1 ? 'Falta' : 'Faltam'} ${plural(faltam, 'dia', 'dias')}`;
+  }
+
+  const botaoMeta = (meta, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-meta="${acao}" data-id="${meta.id}">${texto}</button>`;
+
+  // Prazo vencido e alvo atingido pedem uma decisão; aparecem em Hoje e no detalhe
+  function htmlDecisoes(meta) {
+    if (meta.status !== 'ativa') return '';
+    const { faltam } = tempoDaMeta(meta, hojeDaMeta());
+    const venceu = faltam !== null && faltam < 0 ? `<div class="convite cartao atraso"><p>O prazo venceu há ${plural(-faltam, 'dia', 'dias')}.</p>
+      <div class="botoes">${botaoMeta(meta, 'editar', 'Mudar prazo')}${botaoMeta(meta, 'concluir', 'Concluir meta')}</div></div>` : '';
+    const chegou = !venceu && meta.unidade && progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo) === 100
+      ? `<div class="convite cartao"><p>Você chegou ao alvo.</p><div class="botoes">${botaoMeta(meta, 'concluir', 'Concluir meta')}</div></div>` : '';
+    return venceu + chegou;
+  }
+
+  function htmlMetaPrincipal(meta) {
+    const prazo = textoPrazo(meta);
+    return `<a class="meta-principal" href="#meta/${meta.id}">
+      <span class="sobretitulo">Meta principal</span>
+      <h2>${esc(meta.titulo)}</h2>
+      ${meta.unidade ? htmlBarraNumero(meta) : ''}
+      ${meta.unidade || prazo ? `<span class="rodape">${meta.unidade ? `<b>${esc(textoNumero(meta))}</b>` : ''}<span>${prazo}</span></span>` : ''}</a>`;
+  }
+
+  function htmlSemPrincipal(estado) {
+    const criar = (texto, classe = 'primario grande') => `<button class="botao ${classe}" type="button" data-nova-meta>${texto}</button>`;
+    if (estado === 'sem-metas') {
+      return `<h2>Qual é a sua meta?</h2><p class="dica">Escolha uma só para ser o seu foco. As outras você cadastra depois.</p>${criar('Criar meta principal')}`;
+    }
+    if (estado === 'escolher') {
+      const ativas = metas.filter((m) => m.status === 'ativa').sort(ordemDasMetas);
+      return `<h2>Escolha sua meta principal</h2><p class="dica">Ela fica sempre nesta página. As outras continuam na lista.</p>
+        <div class="escolha">${ativas.map((m) => botaoMeta(m, 'principal', esc(m.titulo))).join('')}</div>${criar('Criar outra', 'largo')}`;
+    }
+    return `<h2>Qual é a próxima meta?</h2><p class="dica">Você não tem nenhuma meta ativa agora.</p>${criar('Criar meta principal')}
+      <button class="botao largo" type="button" data-ver-metas>Ver pausadas e concluídas</button>`;
+  }
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-ver-metas]')) irPara('#metas'); });
+
+  function desenharHoje() {
+    const estado = estadoHoje(metas);
+    const meta = metaPrincipal();
+    $('#seletor-dia').hidden = !meta;
+    if (!meta) { $('#hoje-corpo').innerHTML = `<div class="vazio-hoje">${htmlSemPrincipal(estado)}</div>`; return; }
+    const dia = diaSelecionado();
+    $('#dia-texto').textContent = fmtDiaCurto(dia);
+    $('#dia-antes').disabled = diasAtras === MAX_DIAS_ATRAS;
+    $('#dia-depois').disabled = diasAtras === 0;
+    $('#hoje-corpo').innerHTML = `
+      ${diasAtras ? `<div class="outro-dia"><span>Marcando ${fmtDiaCurto(dia)}</span><button class="botao" type="button" data-voltar-hoje>Voltar para hoje</button></div>` : ''}
+      ${htmlMetaPrincipal(meta)}${htmlDecisoes(meta)}`;
+  }
+
+  // ---------- detalhe da meta ----------
+  const SEGMENTOS = { plano: 'Plano', identidade: 'Identidade', progresso: 'Progresso' };
+  const desenharSegmento = {};   // nome -> (container, metaId)
+
+  function desenharMeta(id, segmento) {
+    const meta = metaPorId(id);
+    if (!meta) return;
+    const situacao = { ativa: textoPrazo(meta), pausada: 'Pausada', concluida: `Concluída em ${fmtDia(meta.concluida_em ?? meta.inicio)}` }[meta.status];
+    $('#aba-meta').innerHTML = `
+      <header class="topo-meta">
+        <a class="icone voltar" href="#${telaAnterior}" aria-label="Voltar">${ICONE.voltar}</a>
+        <div class="titulo">
+          ${meta.principal ? '<span class="selo-principal">Principal</span>' : ''}
+          <h1>${esc(meta.titulo)}</h1>
+          ${meta.motivo ? `<p class="motivo">${esc(meta.motivo)}</p>` : ''}
+          ${situacao ? `<span class="meta-info">${situacao}</span>` : ''}
+          ${meta.status === 'ativa' ? '' : `<div>${botaoMeta(meta, 'reativar', 'Reativar')}</div>`}
+        </div>
+        ${htmlMenuMeta(meta)}
+      </header>
+      <nav class="segmentos" aria-label="Partes da meta">${Object.entries(SEGMENTOS).map(([nome, texto]) =>
+        `<a href="#meta/${id}/${nome}"${nome === segmento ? ' aria-current="page"' : ''}>${texto}</a>`).join('')}</nav>
+      <div id="meta-corpo"></div>`;
+    desenharSegmento[segmento]?.($('#meta-corpo'), id);
+  }
+  // Trocar de segmento não vira um passo no "voltar" do navegador
+  $('#aba-meta').addEventListener('click', (e) => {
+    const link = e.target.closest('.segmentos a');
+    if (!link) return;
+    e.preventDefault();
+    trocarRota(link.getAttribute('href'));
   });
 
   // ---------- autotestes ----------
