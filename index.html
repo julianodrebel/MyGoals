@@ -190,6 +190,23 @@
   .segmentos a { display: grid; place-items: center; min-height: 44px; border-radius: 12px; color: var(--suave); font-weight: 600; text-decoration: none; }
   .segmentos a[aria-current] { background: var(--superficie-2); color: var(--texto); }
 
+  /* ---------- nova identidade ---------- */
+  .perguntas { display: flex; flex-direction: column; gap: 14px; }
+  .perguntas .campo { margin: 0; }
+  .perguntas label { font-size: 15px; color: var(--texto); }
+  .perguntas textarea { min-height: 76px; }
+  .estado-salvo { display: flex; align-items: center; gap: 10px; min-height: 22px; margin-top: 4px; font-size: 13px; color: var(--ok); }
+  .estado-salvo.falhou { color: var(--desce); }
+  .estado-salvo button { min-height: 44px; padding: 0 12px; }
+  .resposta-lida { white-space: pre-line; overflow-wrap: anywhere; color: var(--texto-2); }
+
+  /* ---------- cadastro ---------- */
+  .cadastro-topo { display: flex; flex-direction: column; gap: 6px; padding: 24px 0 16px; }
+  .cadastro-topo h1 { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .cadastro-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .cadastro-acoes .primario { flex: 1; min-height: 56px; }
+  .cadastro-acoes .depois { flex-basis: 100%; border-color: transparent; color: var(--suave); }
+
   #aviso { position: fixed; left: 50%; bottom: calc(var(--altura-nav) + var(--seguro-baixo) + 16px); z-index: 40;
            transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
            background: var(--ok); color: var(--bg); font-weight: 600; padding: 12px 18px; border-radius: 12px;
@@ -293,6 +310,9 @@
 
       <!-- Detalhe da meta -->
       <section id="aba-meta" class="aba" hidden></section>
+
+      <!-- Cadastro em passos (depois de criar a meta) -->
+      <section id="aba-cadastro" class="aba" hidden></section>
     </div>
 
     <dialog id="dialogo-meta" class="dialogo cartao" aria-labelledby="titulo-dialogo-meta">
@@ -639,8 +659,9 @@
     if (error) aviso('Não foi possível entrar com Google: ' + error.message, true);
   });
 
-  $('#sair').addEventListener('click', () => {
+  $('#sair').addEventListener('click', async () => {
     fecharMenuConta();
+    if (!await podeSair()) return;
     supabase.auth.signOut();
   });
 
@@ -671,6 +692,10 @@
     $('#hoje-corpo').innerHTML = '';
     $('#lista-metas').innerHTML = '';
     $('#aba-meta').innerHTML = '';
+    $('#aba-cadastro').innerHTML = '';
+    esquecerPendentes();
+    cadastro = null;
+    hashAplicado = '';
     $('#seletor-dia').hidden = true;
     diasAtras = 0;
     telaAnterior = 'hoje';
@@ -719,17 +744,29 @@
     aplicarRota();
   }
 
+  let hashAplicado = '';   // endereço da tela que está sendo mostrada
+
+  // Com uma resposta ainda não salva, a troca de tela espera a gravação
+  async function salvarAntesDeTrocar() {
+    const destino = location.hash;
+    if (hashAplicado) history.replaceState(null, '', hashAplicado);
+    if (await podeSair()) trocarRota(destino);
+  }
+
   // Mostra a tela do endereço. Sem sessão não faz nada: o # pode ser a volta do login do Google
   function aplicarRota() {
     if (!usuarioAtual) return;
+    if (pendentes.size) { salvarAntesDeTrocar(); return; }
     const rota = lerRota(location.hash);
     if (!rota) return trocarRota('#hoje');
     if (rota.tela === 'meta' && carregado && !metaPorId(rota.id)) {
       aviso('Essa meta não existe mais.', true);
       return trocarRota('#metas');
     }
+    hashAplicado = location.hash;
     if (rota.tela !== 'meta') telaAnterior = rota.tela;
-    abrirAba(rota.tela);
+    if (cadastro && rota.id !== cadastro.metaId) cadastro = null;
+    abrirAba(cadastro ? 'cadastro' : rota.tela);
   }
 
   let telaVisivel = null;
@@ -737,7 +774,7 @@
 
   function abrirAba(nome) {
     $$('.nav-botao').forEach((b) => {
-      if (b.dataset.aba === (nome === 'meta' ? telaAnterior : nome)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.aba === (nome === 'meta' || nome === 'cadastro' ? telaAnterior : nome)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     $$('.aba').forEach((s) => { s.hidden = s.id !== 'aba-' + nome; });
     if (telaVisivel !== nome) window.scrollTo(0, 0);
@@ -750,6 +787,7 @@
     if (!usuarioAtual || !carregado) return;
     if (telaVisivel === 'hoje') desenharHoje();
     if (telaVisivel === 'metas') desenharMetas();
+    if (telaVisivel === 'cadastro') desenharCadastro();
     if (telaVisivel === 'meta') { const rota = lerRota(location.hash); desenharMeta(rota.id, rota.segmento); }
   }
 
@@ -1008,6 +1046,7 @@
     aviso(nova ? 'Meta criada!' : 'Meta salva!');
     await recarregar();
     if (quer && !direto) await tornarPrincipal(data.id);
+    if (nova && metaPorId(data.id)) iniciarCadastro(data.id);
   });
 
   // ---------- hoje ----------
@@ -1116,6 +1155,196 @@
     if (!link) return;
     e.preventDefault();
     trocarRota(link.getAttribute('href'));
+  });
+
+  // ---------- identidade ----------
+  // A chave liga a resposta à pergunta no banco: o texto pode mudar, a chave não
+  const PERGUNTAS = [
+    { tema: 'Fala', chave: 'fala_como', texto: 'Como essa pessoa fala?' },
+    { tema: 'Fala', chave: 'fala_palavras', texto: 'Que palavras ela usa e quais evita?' },
+    { tema: 'Fala', chave: 'fala_piadas', texto: 'Que tipo de piada ela não faz?' },
+    { tema: 'Fala', chave: 'fala_frases', texto: 'Que frases ela mais repete no dia a dia?' },
+    { tema: 'Pensamentos', chave: 'pensa_como', texto: 'Como ela pensa?' },
+    { tema: 'Pensamentos', chave: 'pensa_dominantes', texto: 'Quais pensamentos predominam na cabeça dela?' },
+    { tema: 'Pensamentos', chave: 'pensa_acordar', texto: 'O que vem à mente dela ao acordar?' },
+    { tema: 'Hábitos', chave: 'habitos_tem', texto: 'Que hábitos ela tem?' },
+    { tema: 'Hábitos', chave: 'habitos_dia', texto: 'Como é um dia comum dela?' },
+    { tema: 'Hábitos', chave: 'habitos_raros', texto: 'O que ela raramente faz?' },
+    { tema: 'Energia', chave: 'energia_como', texto: 'Como é a energia dela?' },
+    { tema: 'Energia', chave: 'energia_comporta', texto: 'Como ela se comporta?' },
+    { tema: 'Energia', chave: 'energia_sente', texto: 'Como ela se sente?' },
+    { tema: 'Dificuldades', chave: 'dificil_problemas', texto: 'Como ela reage a problemas e adversidades?' },
+    { tema: 'Dificuldades', chave: 'dificil_negativos', texto: 'Como ela lida com pensamentos e emoções negativas?' },
+  ];
+  const TEMAS = [...new Set(PERGUNTAS.map((p) => p.tema))];
+  const DICAS_TEMA = { Dificuldades: 'Seja realista. Descreva como ela reage em um dia ruim, não uma pessoa que nunca tem dias ruins.' };
+  const ESPERA_SALVAR = 1000;
+
+  let respostas = new Map();   // metaId -> { chave: texto }
+  let pendentes = new Map();   // "metaId|chave" -> { metaId, chave, texto }, ainda não gravadas
+  let timerSalvar;
+  let salvamento = null;       // gravação em andamento
+
+  function esquecerPendentes() {
+    clearTimeout(timerSalvar);
+    pendentes = new Map();
+    respostas = new Map();
+  }
+
+  async function carregarRespostas(metaId) {
+    const { data, error } = await supabase.from('respostas').select('pergunta, resposta').eq('meta_id', metaId);
+    if (error) { aviso('Não foi possível carregar as respostas: ' + error.message, true); return false; }
+    respostas.set(metaId, Object.fromEntries(data.map((r) => [r.pergunta, r.resposta])));
+    return true;
+  }
+
+  const contarRespondidas = (metaId) => PERGUNTAS.filter((p) => respostas.get(metaId)?.[p.chave]?.trim()).length;
+  const textoRespondidas = (metaId) => `${contarRespondidas(metaId)} de ${PERGUNTAS.length} respondidas`;
+
+  // Todas as perguntas, ou só as de um tema (cadastro em passos)
+  function desenharPerguntas(container, metaId, tema) {
+    const dadas = respostas.get(metaId) ?? {};
+    const leitura = metaPorId(metaId)?.status !== 'ativa';
+    const campo = (p) => leitura
+      ? `<div class="campo"><span class="rotulo-campo">${p.texto}</span><p class="resposta-lida">${dadas[p.chave] ? esc(dadas[p.chave]) : 'Sem resposta'}</p></div>`
+      : `<div class="campo"><label for="p-${p.chave}">${p.texto}</label>
+          <textarea id="p-${p.chave}" rows="2" data-pergunta="${p.chave}" data-meta="${metaId}">${esc(dadas[p.chave] ?? '')}</textarea>
+          <div class="estado-salvo" data-estado="${p.chave}" aria-live="polite"></div></div>`;
+    container.innerHTML = `<p class="dica" data-respondidas>${textoRespondidas(metaId)}</p>
+      ${(tema ? [tema] : TEMAS).map((t) => `
+        ${tema ? '' : `<div class="grupo-titulo"><h2 class="sobretitulo">${t}</h2></div>`}
+        ${DICAS_TEMA[t] ? `<p class="dica">${DICAS_TEMA[t]}</p>` : ''}
+        <div class="perguntas">${PERGUNTAS.filter((p) => p.tema === t).map(campo).join('')}</div>`).join('')}`;
+  }
+
+  function mostrarEstadoResposta(chave, estado) {
+    const el = $(`[data-estado="${chave}"]`);
+    if (!el) return;
+    el.classList.toggle('falhou', estado === 'falhou');
+    if (estado === 'falhou') el.innerHTML = 'Não salvou. <button class="botao" type="button" data-tentar-salvar>Tentar de novo</button>';
+    else el.textContent = estado === 'salvo' ? 'Salvo' : '';
+  }
+
+  document.addEventListener('input', (e) => {
+    const { pergunta: chave, meta: metaId } = e.target.dataset;
+    if (!chave) return;
+    pendentes.set(`${metaId}|${chave}`, { metaId, chave, texto: e.target.value });
+    respostas.set(metaId, { ...respostas.get(metaId), [chave]: e.target.value });
+    mostrarEstadoResposta(chave, '');
+    const contador = $('[data-respondidas]');
+    if (contador) contador.textContent = textoRespondidas(metaId);
+    clearTimeout(timerSalvar);
+    timerSalvar = setTimeout(salvarPendentes, ESPERA_SALVAR);
+  });
+  document.addEventListener('focusout', (e) => { if (e.target.dataset?.pergunta) salvarPendentes(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-tentar-salvar]')) salvarPendentes(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') salvarPendentes(); });
+  window.addEventListener('beforeunload', (e) => { if (pendentes.size) e.preventDefault(); });
+
+  // Grava o que falta e devolve se ficou tudo salvo. Uma gravação por vez, para a última palavra vencer.
+  async function salvarPendentes() {
+    clearTimeout(timerSalvar);
+    while (salvamento) await salvamento;
+    if (!pendentes.size) return true;
+    salvamento = gravarPendentes();
+    const ok = await salvamento;
+    salvamento = null;
+    return ok && (pendentes.size ? salvarPendentes() : true);
+  }
+
+  async function gravarPendentes() {
+    const lote = [...pendentes];
+    const gravados = await Promise.all(lote.map(async ([id, p]) => {
+      const { error } = p.texto.trim()
+        ? await supabase.from('respostas').upsert({ meta_id: p.metaId, pergunta: p.chave, resposta: p.texto.trim(), updated_at: new Date().toISOString() },
+          { onConflict: 'meta_id,pergunta' })
+        : await supabase.from('respostas').delete().eq('meta_id', p.metaId).eq('pergunta', p.chave);
+      const mudou = pendentes.get(id) !== p;   // a pessoa continuou digitando durante a gravação
+      if (!error && !mudou) pendentes.delete(id);
+      if (!mudou) mostrarEstadoResposta(p.chave, error ? 'falhou' : 'salvo');
+      return !error;
+    }));
+    return gravados.every(Boolean);
+  }
+
+  // Antes de trocar de tela: salva; se não der, pergunta
+  async function podeSair() {
+    if (await salvarPendentes()) return true;
+    const sair = await confirmar({
+      titulo: 'Sair sem salvar?',
+      texto: 'Sua última resposta ainda não foi salva. Fique nesta tela para tentar de novo.',
+      acao: 'Sair sem salvar',
+      perigo: true,
+    });
+    if (sair) esquecerPendentes();
+    return sair;
+  }
+
+  desenharSegmento.identidade = async (container, metaId) => {
+    const montar = () => {
+      container.innerHTML = '<p class="dica">Pense na sua versão que já alcançou esta meta.</p><div data-perguntas></div>';
+      desenharPerguntas(container.querySelector('[data-perguntas]'), metaId);
+    };
+    if (respostas.has(metaId)) montar(); else container.innerHTML = '<p class="dica">Carregando…</p>';
+    // Busca de novo para pegar o que mudou em outro aparelho, sem trocar o que está sendo digitado
+    if (await carregarRespostas(metaId) && container.isConnected && !pendentes.size && !editando()) montar();
+  };
+
+  // ---------- cadastro ----------
+  let cadastro = null;   // { metaId, passo, parte } enquanto os passos estão abertos
+  // Cada passo tem uma ou mais partes (telas). O passo 1 é o diálogo da meta.
+  const PASSOS = {
+    2: { partes: TEMAS.length, titulo: (parte) => `Nova identidade: ${TEMAS[parte].toLowerCase()}`,
+      dica: 'Pense na sua versão que já alcançou esta meta. Responda o que vier; dá para completar depois.',
+      desenhar: (container, metaId, parte) => desenharPerguntas(container, metaId, TEMAS[parte]) },
+  };
+
+  async function iniciarCadastro(metaId) {
+    respostas.set(metaId, {});
+    cadastro = { metaId, passo: 2, parte: 0 };
+    irPara(`#meta/${metaId}/identidade`);
+  }
+
+  function desenharCadastro() {
+    const { metaId, passo, parte } = cadastro;
+    const tela = PASSOS[passo];
+    $('#aba-cadastro').innerHTML = `
+      <header class="cadastro-topo">
+        <span class="sobretitulo">Passo ${passo} de 4</span>
+        <h1>${tela.titulo(parte)}</h1>
+        <p class="dica">${tela.dica}</p>
+      </header>
+      <div id="cadastro-corpo"></div>
+      <div class="cadastro-acoes">
+        ${passo > 2 || parte ? '<button id="cadastro-voltar" class="botao" type="button">Voltar</button>' : ''}
+        <button id="cadastro-continuar" class="botao primario" type="button">Continuar</button>
+        <button id="cadastro-depois" class="botao depois" type="button">Continuar depois</button>
+      </div>`;
+    tela.desenhar($('#cadastro-corpo'), metaId, parte);
+  }
+
+  async function mudarPasso(sentido) {
+    if (!await podeSair() || !cadastro) return;
+    let { passo, parte } = cadastro;
+    parte += sentido;
+    if (parte < 0) { passo--; parte = PASSOS[passo].partes - 1; }
+    if (parte >= PASSOS[passo].partes) { passo++; parte = 0; }
+    if (!PASSOS[passo]) return encerrarCadastro();
+    cadastro = { ...cadastro, passo, parte };
+    desenharCadastro();
+    window.scrollTo(0, 0);
+  }
+
+  function encerrarCadastro() {
+    const { metaId } = cadastro;
+    cadastro = null;
+    trocarRota(`#meta/${metaId}/identidade`);
+  }
+
+  $('#aba-cadastro').addEventListener('click', (e) => {
+    if (e.target.closest('#cadastro-continuar')) mudarPasso(1);
+    if (e.target.closest('#cadastro-voltar')) mudarPasso(-1);
+    if (e.target.closest('#cadastro-depois')) podeSair().then((ok) => { if (ok && cadastro) encerrarCadastro(); });
   });
 
   // ---------- autotestes ----------
