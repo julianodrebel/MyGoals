@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0F11">
+<meta name="color-scheme" content="dark">
+<title>Minhas Metas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E0F11; --superficie: #17191C; --superficie-2: #202328; --nav: #141619;
+    --lateral: #111316; --lateral-borda: #1E2125;
+    --borda: #2A2E34; --borda-suave: #22252A; --borda-forte: #3A3F47;
+    --texto: #F2F3F5; --texto-2: #C9CDD3; --suave: #9BA1AA; --apagado: #6B717A;
+    --destaque: #FF6A3D; --destaque-hover: #FF7D55; --destaque-tinta: #1B0D06; --destaque-fundo: #2A1A13;
+    --ok: #4CC38A; --ok-fundo: rgba(76, 195, 138, .1); --desce: #FF8A63; --erro: #E5484D;
+    --veu: rgba(0, 0, 0, .6);
+    --fonte: Barlow, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --fonte-titulo: "Barlow Condensed", "Arial Narrow", Barlow, system-ui, sans-serif;
+    --raio: 16px; --raio-p: 12px;
+    --altura-nav: 72px;
+    --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--texto); font: 16px/1.45 var(--fonte);
+         -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, h4, p { margin: 0; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--texto); }
+  :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  svg { flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num-fonte { font-family: var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+
+  /* ---------- campos e botões ---------- */
+  label, .rotulo-campo { display: block; font-size: .8125rem; font-weight: 600; color: var(--suave); margin-bottom: 6px; }
+  input, select, textarea { width: 100%; min-height: 48px; padding: 0 14px; border-radius: var(--raio-p);
+         border: 1px solid var(--borda); background: var(--superficie-2); color: var(--texto); font-size: 16px; }
+  input::placeholder, textarea::placeholder { color: var(--apagado); }
+  textarea { padding: 12px 14px; resize: vertical; line-height: 1.45; }
+  .campo { margin-bottom: 14px; }
+  .campos-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+           padding: 0 18px; border-radius: 14px; border: 1px solid var(--borda); background: transparent;
+           color: var(--texto); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .primario { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-tinta);
+              font-family: var(--fonte-titulo); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .primario:hover { background: var(--destaque-hover); }
+  .grande { width: 100%; min-height: 56px; border-radius: var(--raio); font-size: 22px; }
+  .botao.largo { width: 100%; min-height: 56px; border-radius: var(--raio); }
+  .botao.perigo { color: var(--erro); border-color: var(--erro); }
+  .icone { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px; border: 0;
+           background: transparent; color: var(--suave); display: inline-grid; place-items: center; }
+  .icone:hover { color: var(--texto); background: var(--superficie-2); }
+  .icone:disabled { opacity: .35; cursor: default; }
+
+  .sobretitulo { font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; }
+  .vazio { color: var(--suave); text-align: center; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .dica { font-size: 14px; color: var(--suave); }
+  .grupo-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 24px 4px 10px; }
+  .grupo-titulo span { font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  .busca { position: relative; margin: 0; }
+  .busca svg { position: absolute; left: 14px; top: 15px; color: var(--suave); pointer-events: none; }
+  .busca input { padding-left: 42px; }
+
+  .resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+  .stat { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-radius: var(--raio);
+          background: var(--superficie); border: 1px solid var(--borda); min-width: 0; }
+  .stat span { font-size: 13px; color: var(--suave); }
+  .stat b { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.05;
+            font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .selo { flex: none; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--borda-forte); color: var(--texto-2);
+          font-family: var(--fonte-titulo); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .selo.feita { border-color: var(--ok); color: var(--ok); background: var(--ok-fundo); }
+
+  /* ---------- login ---------- */
+  .login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+  .login-caixa { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca-icone { width: 44px; height: 44px; border-radius: 12px; background: var(--destaque); color: var(--destaque-tinta);
+                 display: grid; place-items: center; }
+  .marca-nome { font-family: var(--fonte-titulo); font-size: 32px; font-weight: 700; line-height: 1; }
+  .login form { padding: 20px; }
+  .login h2 { font-family: var(--fonte-titulo); font-size: 26px; margin-bottom: 16px; }
+  .ou { display: flex; align-items: center; gap: 12px; color: var(--suave); font-size: .875rem; margin: 18px 0; }
+  .ou::before, .ou::after { content: ""; flex: 1; border-top: 1px solid var(--borda); }
+  #entrar-google { width: 100%; }
+
+  /* ---------- estrutura do app ---------- */
+  .conteudo { max-width: 640px; margin: 0 auto;
+              padding: 0 16px calc(var(--altura-nav) + var(--seguro-baixo) + 24px); }
+  .pagina-topo { display: flex; flex-direction: column; gap: 14px; padding: 24px 0 16px; }
+  .pagina-topo h1, .titulo-pagina { font-family: var(--fonte-titulo); font-size: 34px; font-weight: 700; line-height: 1; }
+  .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr)); height: calc(var(--altura-nav) + var(--seguro-baixo));
+            padding-bottom: var(--seguro-baixo); background: var(--nav); border-top: 1px solid var(--borda-suave); }
+  .tabbar .marca { display: none; }
+  .nav-botao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+               background: transparent; border: 0; color: var(--suave); font-size: 12px; font-weight: 600; padding: 0; }
+  .nav-botao .pilula { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 15px; }
+  .nav-botao[aria-current="page"] { color: var(--destaque); font-weight: 700; }
+  .nav-botao[aria-current="page"] .pilula { background: var(--destaque-fundo); }
+
+  .conta, .menu-ancora { position: relative; flex: none; }
+  .avatar { width: 44px; height: 44px; border-radius: 22px; background: var(--superficie-2); border: 1px solid var(--borda);
+            font-weight: 700; font-size: 15px; }
+  .menu-conta { position: absolute; right: 0; top: 52px; z-index: 30; width: 240px; padding: 12px;
+                display: flex; flex-direction: column; gap: 10px; background: var(--superficie-2); border: 1px solid var(--borda);
+                border-radius: var(--raio); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  .menu-conta small { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- diálogos ---------- */
+  .dialogo { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 20px; color: var(--texto); }
+  .dialogo::backdrop { background: var(--veu); }
+  .dialogo form { display: flex; flex-direction: column; gap: 12px; }
+  .dialogo .campo { margin-bottom: 0; }
+  .dialogo h2 { font-family: var(--fonte-titulo); font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .dialogo textarea { min-height: 96px; }
+  .erro-dialogo { color: var(--erro); font-size: 14px; }
+  .aviso-dialogo { color: var(--desce); font-size: 14px; }
+  .dialogo-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+  .dialogo-acoes .esquerda { margin-right: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  #aviso { position: fixed; left: 50%; bottom: calc(var(--altura-nav) + var(--seguro-baixo) + 16px); z-index: 40;
+           transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+           background: var(--ok); color: var(--bg); font-weight: 600; padding: 12px 18px; border-radius: 12px;
+           transition: transform .25s, opacity .25s; max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #aviso.visivel { transform: translate(-50%, 0); opacity: 1; }
+  #aviso.erro { background: var(--erro); color: var(--texto); }
+
+  /* ---------- desktop / tablet ---------- */
+  @media (min-width: 960px) {
+    #tela-app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    #tela-app[hidden] { display: none !important; }
+    .tabbar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px;
+              padding: 24px 16px; background: var(--lateral); border-top: 0; border-right: 1px solid var(--lateral-borda); }
+    .tabbar .marca { display: flex; padding: 0 8px; margin-bottom: 24px; }
+    .tabbar .marca-icone { width: 36px; height: 36px; border-radius: 10px; }
+    .tabbar .marca-nome { font-size: 24px; }
+    .nav-botao { flex-direction: row; justify-content: flex-start; gap: 12px;
+                 height: 44px; padding: 0 12px; border-radius: var(--raio-p); font-size: 15px; color: var(--texto-2); }
+    .nav-botao .pilula { width: auto; height: auto; background: none !important; }
+    .nav-botao:hover { background: var(--superficie); }
+    .nav-botao[aria-current="page"] { background: var(--destaque-fundo); }
+    .conteudo { max-width: 1120px; padding: 12px 40px 48px; margin: 0; width: 100%; }
+    .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #aviso { bottom: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- ============ LOGIN ============ -->
+  <section id="tela-login" class="login" hidden>
+    <div class="login-caixa">
+      <div class="marca">
+        <span class="marca-icone"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="marca-nome">Minhas Metas</span>
+      </div>
+      <form id="form-login" class="cartao">
+        <h2>Entrar</h2>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" minlength="6" autocomplete="current-password" required>
+        </div>
+        <button class="botao primario grande" type="submit">Entrar</button>
+        <div class="ou">ou</div>
+        <button id="entrar-google" class="botao" type="button">Entrar com Google</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="tela-app" hidden>
+    <nav class="tabbar" aria-label="Principal">
+      <div class="marca">
+        <span class="marca-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="marca-nome">Minhas Metas</span>
+      </div>
+      <button class="nav-botao" data-aba="hoje" type="button">
+        <span class="pilula"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Hoje</button>
+      <button class="nav-botao" data-aba="metas" type="button">
+        <span class="pilula"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Metas</button>
+    </nav>
+
+    <div class="conteudo">
+      <!-- Hoje -->
+      <section id="aba-hoje" class="aba">
+        <header class="pagina-topo">
+          <div class="topo-linha">
+            <h1>Hoje</h1>
+            <div class="conta">
+              <button id="avatar" class="avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Conta"></button>
+              <div id="menu-conta" class="menu-conta" hidden>
+                <small id="usuario"></small>
+                <button id="sair" class="botao" type="button">Sair</button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div id="hoje-corpo"></div>
+      </section>
+
+      <!-- Metas -->
+      <section id="aba-metas" class="aba" hidden>
+        <header class="pagina-topo">
+          <div class="topo-linha">
+            <h1>Metas</h1>
+          </div>
+        </header>
+        <div id="lista-metas"></div>
+      </section>
+
+      <!-- Detalhe da meta -->
+      <section id="aba-meta" class="aba" hidden></section>
+    </div>
+
+    <dialog id="dialogo-confirmar" class="dialogo cartao" aria-labelledby="confirmar-titulo">
+      <form>
+        <h2 id="confirmar-titulo"></h2>
+        <p id="confirmar-texto"></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="confirmar-sim" class="botao" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+</main>
+
+<div id="aviso" role="status"></div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  // ================================================================
+  //  CONFIGURAÇÃO — mesmo projeto Supabase dos outros apps, schema "metas"
+  // ================================================================
+  const SUPABASE_URL = 'https://aqymnknfwjiyhqzwyuas.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Io1jQve-Tf8JA0BTiyxOwg_j2C1McYY';   // chave "publishable" (pública por design)
+  const SCHEMA = 'metas';
+  // ================================================================
+
+  const $ = (seletor) => document.querySelector(seletor);
+  const $$ = (seletor) => document.querySelectorAll(seletor);
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { db: { schema: SCHEMA } });
+
+  // ---------- utilidades ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function isoLocal(d) {
+    const c = new Date(d);
+    c.setMinutes(c.getMinutes() - c.getTimezoneOffset());
+    return c.toISOString().slice(0, 10);
+  }
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+  // Dia do app: vai da hora de virada (4h) até a mesma hora do dia seguinte, no fuso do aparelho
+  function inicioDoDia(agora, horaVirada = 4) {
+    const d = new Date(agora);
+    d.setHours(horaVirada, 0, 0, 0);
+    if (new Date(agora) < d) d.setDate(d.getDate() - 1);
+    return d;
+  }
+
+  // O PostgREST devolve no máximo 1000 linhas por vez: busca em páginas
+  async function buscarTudo(montarConsulta) {
+    const tamanho = 1000;
+    let todas = [];
+    for (let de = 0; ; de += tamanho) {
+      const { data, error } = await montarConsulta().range(de, de + tamanho - 1);
+      if (error) return { data: null, error };
+      todas = todas.concat(data);
+      if (data.length < tamanho) return { data: todas, error: null };
+    }
+  }
+
+  const svg = (d, extra = '') =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+  const ICONE = {
+    voltar: svg('<path d="M15 6l-6 6 6 6"/>', 'stroke-width="2.4"'),
+    mais: svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 'stroke-width="2.6"'),
+    check: svg('<path d="M5 12l5 5 9-10"/>', 'stroke-width="2.8"'),
+  };
+
+  let timerAviso;
+  function aviso(msg, erro = false) {
+    const t = $('#aviso');
+    t.textContent = msg;
+    t.className = erro ? 'erro visivel' : 'visivel';
+    clearTimeout(timerAviso);
+    timerAviso = setTimeout(() => { t.className = ''; }, 3500);
+  }
+
+  function mostrarErroDialogo(id, msg) {
+    const p = $(id);
+    p.textContent = msg ?? '';
+    p.hidden = !msg;
+  }
+  const dialogoAberto = () => Boolean(document.querySelector('dialog[open]'));
+
+  // Diálogos: Enter num campo aciona a ação primária (o botão submit, que tem o próprio click);
+  // o submit em si é cancelado para o diálogo não fechar sozinho. "Cancelar" só fecha.
+  $$('.dialogo form').forEach((form) => form.addEventListener('submit', (e) => e.preventDefault()));
+  $$('[data-fechar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // Pergunta antes de uma ação importante; Cancelar, Esc e tocar fora respondem "não"
+  function confirmar({ titulo, texto, acao, perigo = false }) {
+    const d = $('#dialogo-confirmar');
+    $('#confirmar-titulo').textContent = titulo;
+    $('#confirmar-texto').textContent = texto ?? '';
+    const sim = $('#confirmar-sim');
+    sim.textContent = acao;
+    sim.className = perigo ? 'botao perigo' : 'botao primario';
+    return new Promise((resolve) => {
+      let resposta = false;
+      sim.onclick = () => { resposta = true; d.close(); };
+      d.onclick = (e) => {
+        const r = d.getBoundingClientRect();
+        const fora = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        if (e.target === d && fora) d.close();
+      };
+      d.onclose = () => resolve(resposta);
+      d.showModal();
+    });
+  }
+
+  // ---------- autenticação ----------
+  // Não há "Criar conta": o banco é pessoal e as contas são criadas pelo painel do Supabase
+  $('#form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#email').value.trim();
+    const password = $('#senha').value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) aviso('Não foi possível entrar: ' + error.message, true);
+  });
+
+  // Redireciona para o Google; na volta o supabase-js lê a sessão da URL e dispara onAuthStateChange
+  $('#entrar-google').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) aviso('Não foi possível entrar com Google: ' + error.message, true);
+  });
+
+  $('#sair').addEventListener('click', () => {
+    fecharMenuConta();
+    supabase.auth.signOut();
+  });
+
+  function fecharMenuConta() {
+    $('#menu-conta').hidden = true;
+    $('#avatar').setAttribute('aria-expanded', 'false');
+  }
+  $('#avatar').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const abrir = $('#menu-conta').hidden;
+    $('#menu-conta').hidden = !abrir;
+    $('#avatar').setAttribute('aria-expanded', String(abrir));
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.conta')) fecharMenuConta();
+  });
+
+  let usuarioAtual = null;
+  // setTimeout evita chamar o Supabase de dentro do callback (recomendação da documentação)
+  supabase.auth.onAuthStateChange((_evento, session) => {
+    setTimeout(() => mostrarTela(session), 0);
+  });
+
+  // Zera todo o estado do módulo (troca de usuário ou saída)
+  function limparEstado() {
+    $$('dialog[open]').forEach((d) => d.close());   // um diálogo modal aberto deixaria a tela de login inerte
+    $('#hoje-corpo').innerHTML = '';
+    $('#lista-metas').innerHTML = '';
+    $('#aba-meta').innerHTML = '';
+  }
+
+  async function mostrarTela(session) {
+    const logado = Boolean(session);
+    $('#tela-login').hidden = logado;
+    $('#tela-app').hidden = !logado;
+    if (!logado) {
+      usuarioAtual = null;
+      limparEstado();
+      return;
+    }
+    if (usuarioAtual === session.user.id) return;   // ex.: renovação de token
+
+    usuarioAtual = session.user.id;
+    limparEstado();
+    const email = session.user.email ?? '';
+    $('#usuario').textContent = email;
+    $('#avatar').textContent = (email[0] ?? '?').toUpperCase();
+    abrirAba('hoje');
+  }
+
+  // ---------- rotas ----------
+  $$('[data-aba]').forEach((b) => b.addEventListener('click', () => abrirAba(b.dataset.aba)));
+
+  function abrirAba(nome) {
+    $$('.nav-botao').forEach((b) => {
+      if (b.dataset.aba === nome) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $$('.aba').forEach((s) => { s.hidden = s.id !== 'aba-' + nome; });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- autotestes ----------
+  // Rodam só com ?testes na URL: abra o console para ver o resultado
+  function rodarAutotestes() {
+    let ok = 0;
+    let falhas = 0;
+    const igual = (a, b, nome = '') => {
+      if (a === b) ok++; else { falhas++; console.error('autoteste falhou', nome, { recebido: a, esperado: b }); }
+    };
+    const igualJson = (a, b, nome) => igual(JSON.stringify(a), JSON.stringify(b), nome);
+
+    // dia do app
+    igual(isoLocal(new Date('2026-12-28T23:30')), '2026-12-28', 'isoLocal 23h30');
+    igual(isoLocal(inicioDoDia(new Date('2026-12-07T03:50'))), '2026-12-06', 'inicioDoDia 3h50');
+    igual(isoLocal(inicioDoDia(new Date('2026-12-07T04:00'))), '2026-12-07', 'inicioDoDia 4h');
+
+    console.info(`autotestes: ${ok} ok, ${falhas} falhas`);
+  }
+  if (new URLSearchParams(location.search).has('testes')) rodarAutotestes();
+</script>
+</body>
+</html>
