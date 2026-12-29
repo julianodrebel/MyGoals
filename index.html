@@ -134,6 +134,34 @@
   .dialogo-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
   .dialogo-acoes .esquerda { margin-right: auto; display: flex; gap: 10px; flex-wrap: wrap; }
 
+  .campos-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+  .grupo-campos { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .grupo-campos legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+  .atalhos { display: flex; gap: 8px; }
+  .caixa { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-size: 16px; color: var(--texto); cursor: pointer; }
+  .caixa input { width: 24px; height: 24px; min-height: 24px; margin: 0; padding: 0; accent-color: var(--destaque); }
+
+  /* ---------- metas (lista) ---------- */
+  .lista-metas { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .linha-meta { display: flex; align-items: flex-start; padding: 0 4px 0 0; }
+  .abrir-meta { flex: 1; min-width: 0; min-height: 64px; padding: 14px 4px 14px 16px; display: flex; flex-direction: column; gap: 6px;
+                background: transparent; border: 0; text-align: left; border-radius: 20px; }
+  .abrir-meta .nome { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+  .linha-meta .menu-ancora { margin-top: 8px; }
+  .meta-info { font-size: 14px; color: var(--suave); }
+  .selo-principal { align-self: flex-start; padding: 3px 10px; border-radius: 11px; background: var(--destaque-fundo); color: var(--destaque);
+                    font-size: 13px; font-weight: 700; }
+  .barra { height: 8px; border-radius: 4px; background: var(--superficie-2); overflow: hidden; }
+  .barra span { display: block; height: 100%; border-radius: 4px; background: var(--destaque); }
+  .barra.completa span { background: var(--ok); }
+  .recolhida { margin-top: 16px; }
+  .recolhida summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                       padding: 0 4px; list-style: none; color: var(--suave); font-weight: 600; }
+  .recolhida summary::-webkit-details-marker { display: none; }
+  .recolhida summary svg { transition: transform .2s; }
+  .recolhida[open] summary svg { transform: rotate(180deg); }
+  .menu-conta .botao.perigo { border-color: var(--erro); }
+
   #aviso { position: fixed; left: 50%; bottom: calc(var(--altura-nav) + var(--seguro-baixo) + 16px); z-index: 40;
            transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
            background: var(--ok); color: var(--bg); font-weight: 600; padding: 12px 18px; border-radius: 12px;
@@ -224,6 +252,7 @@
         <header class="pagina-topo">
           <div class="topo-linha">
             <h1>Metas</h1>
+            <button id="nova-meta" class="botao primario" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova meta</button>
           </div>
         </header>
         <div id="lista-metas"></div>
@@ -232,6 +261,57 @@
       <!-- Detalhe da meta -->
       <section id="aba-meta" class="aba" hidden></section>
     </div>
+
+    <dialog id="dialogo-meta" class="dialogo cartao" aria-labelledby="titulo-dialogo-meta">
+      <form novalidate>
+        <h2 id="titulo-dialogo-meta">Nova meta</h2>
+        <div class="campo">
+          <label for="meta-titulo">Qual é a meta?</label>
+          <input id="meta-titulo" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meta-motivo">Por que eu quero e mereço isso (opcional)</label>
+          <textarea id="meta-motivo" rows="3"></textarea>
+        </div>
+        <div class="campos-2">
+          <div class="campo">
+            <label for="meta-inicio">Início</label>
+            <input id="meta-inicio" type="date">
+          </div>
+          <div class="campo">
+            <label for="meta-prazo">Prazo (opcional)</label>
+            <input id="meta-prazo" type="date">
+          </div>
+        </div>
+        <div class="atalhos">
+          <button class="botao" type="button" data-meses="6">6 meses</button>
+          <button class="botao" type="button" data-meses="12">12 meses</button>
+        </div>
+        <fieldset class="grupo-campos">
+          <legend>Número da meta (opcional)</legend>
+          <div class="campos-3">
+            <div class="campo">
+              <label for="meta-unidade">Unidade</label>
+              <input id="meta-unidade" type="text" maxlength="20" placeholder="kg" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="meta-inicial">Valor inicial</label>
+              <input id="meta-inicial" type="text" inputmode="decimal" placeholder="90" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="meta-alvo">Alvo</label>
+              <input id="meta-alvo" type="text" inputmode="decimal" placeholder="80" autocomplete="off">
+            </div>
+          </div>
+        </fieldset>
+        <label id="caixa-principal" class="caixa"><input id="meta-principal" type="checkbox"> Tornar principal</label>
+        <p id="erro-meta" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-meta" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="dialogo-confirmar" class="dialogo cartao" aria-labelledby="confirmar-titulo">
       <form>
@@ -299,6 +379,7 @@
     `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICONE = {
     voltar: svg('<path d="M15 6l-6 6 6 6"/>', 'stroke-width="2.4"'),
+    baixo: svg('<path d="M6 9l6 6 6-6"/>', 'stroke-width="2.2"'),
     mais: svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 'stroke-width="2.6"'),
     check: svg('<path d="M5 12l5 5 9-10"/>', 'stroke-width="2.8"'),
   };
@@ -345,6 +426,27 @@
     });
   }
 
+  // Menus ⋯: botão [data-menu] seguido do .menu-conta, dentro de .menu-ancora
+  const htmlMenu = (rotulo, itens) => `<div class="menu-ancora">
+      <button class="icone" type="button" data-menu aria-haspopup="true" aria-expanded="false" aria-label="${esc(rotulo)}">${ICONE.mais}</button>
+      <div class="menu-conta" hidden>${itens}</div></div>`;
+  function fecharMenus(exceto) {
+    $$('[data-menu][aria-expanded="true"]').forEach((b) => {
+      if (b === exceto) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.nextElementSibling.hidden = true;
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-menu]');
+    fecharMenus(botao);
+    if (!botao) return;
+    const abrir = botao.getAttribute('aria-expanded') !== 'true';
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.nextElementSibling.hidden = !abrir;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenus(); });
+
   // ---------- cálculos ----------
   // Funções puras: não leem a tela nem o banco. Um dia é sempre o texto AAAA-MM-DD.
   const INICIO_DO_DIA = 4;   // marcar algo à 1h da manhã conta para o dia anterior
@@ -356,6 +458,14 @@
   const diffDias = (de, ate) => numeroDoDia(ate) - numeroDoDia(de);
   const diaSemana = (dia) => (new Date(numeroDoDia(dia) * 864e5).getUTCDay() + 6) % 7 + 1;   // 1 = segunda … 7 = domingo
   const segundaDe = (dia) => somarDias(dia, 1 - diaSemana(dia));
+
+  // Mesmo dia N meses depois; em mês mais curto, o último dia dele
+  function somarMeses(dia, n) {
+    const [a, m, d] = dia.split('-').map(Number);
+    const ultimo = new Date(Date.UTC(a, m + n, 0)).getUTCDate();
+    return new Date(Date.UTC(a, m - 1 + n, Math.min(d, ultimo))).toISOString().slice(0, 10);
+  }
+  const fmtDia = (dia) => dia.split('-').reverse().join('/');   // 2027-01-05 -> 05/01/2027
 
   const estaParada = (dia, paradas) => paradas.some((p) => p.inicio <= dia && (!p.fim || dia < p.fim));
 
@@ -523,6 +633,7 @@
 
   // Zera todo o estado do módulo (troca de usuário ou saída)
   function limparEstado() {
+    zerarDados();
     $$('dialog[open]').forEach((d) => d.close());   // um diálogo modal aberto deixaria a tela de login inerte
     $('#hoje-corpo').innerHTML = '';
     $('#lista-metas').innerHTML = '';
@@ -546,6 +657,8 @@
     $('#usuario').textContent = email;
     $('#avatar').textContent = (email[0] ?? '?').toUpperCase();
     abrirAba('hoje');
+    await carregarTudo();
+    if (usuarioAtual === session.user.id) redesenhar();
   }
 
   // ---------- rotas ----------
@@ -557,7 +670,264 @@
     });
     $$('.aba').forEach((s) => { s.hidden = s.id !== 'aba-' + nome; });
     window.scrollTo(0, 0);
+    redesenhar();
   }
+
+  // Desenha de novo a tela que está visível, a partir do estado
+  function redesenhar() {
+    if (!usuarioAtual || !carregado) return;
+    if (!$('#aba-metas').hidden) desenharMetas();
+  }
+
+  // ---------- dados ----------
+  let metas, acoes, paradas, marcadas, feitas, checkins, afirmacoes, medicoes, carregado;
+  function zerarDados() {
+    metas = [];
+    acoes = [];
+    paradas = [];
+    marcadas = new Set();      // "acaoId|dia"
+    feitas = new Map();        // "acaoId|segunda" -> quantas marcações na semana
+    checkins = new Set();      // dias
+    afirmacoes = new Map();    // metaId -> lista em ordem
+    medicoes = new Map();      // metaId -> lista por data
+    carregado = false;
+  }
+  zerarDados();
+
+  const metaPrincipal = () => metas.find((m) => m.principal);
+  const metaPorId = (id) => metas.find((m) => m.id === id);
+  const rotinasDa = (metaId) => acoes.filter((a) => a.meta_id === metaId && a.tipo === 'rotina');
+  const etapasDa = (metaId) => acoes.filter((a) => a.meta_id === metaId && a.tipo === 'etapa');
+  const paradasDa = (metaId) => paradas.filter((p) => p.meta_id === metaId);
+  // Valor da medição mais recente; sem medição, o inicial; null se a meta não tem número
+  const valorAtual = (meta) => meta.unidade ? medicoes.get(meta.id)?.at(-1)?.valor ?? meta.valor_inicial : null;
+
+  function agruparPorMeta(linhas) {
+    const mapa = new Map();
+    linhas.forEach((l) => mapa.set(l.meta_id, [...(mapa.get(l.meta_id) ?? []), l]));
+    return mapa;
+  }
+
+  // Busca tudo o que as telas Hoje e Metas usam. Se algo falhar, o estado anterior continua valendo.
+  async function carregarTudo() {
+    const usuario = usuarioAtual;
+    const desde = segundaDe(somarDias(hojeDaMeta(), -7));
+    const respostas = await Promise.all([
+      buscarTudo(() => supabase.from('metas').select('*').order('created_at').order('id')),
+      buscarTudo(() => supabase.from('acoes').select('*').order('posicao').order('created_at').order('id')),
+      buscarTudo(() => supabase.from('paradas').select('meta_id, inicio, fim').order('id')),
+      buscarTudo(() => supabase.from('medicoes').select('meta_id, data, valor').order('data').order('meta_id')),
+      buscarTudo(() => supabase.from('marcacoes').select('acao_id, data').gte('data', desde).order('data').order('acao_id')),
+      supabase.from('checkins').select('data').order('data', { ascending: false }).limit(400),
+      buscarTudo(() => supabase.from('afirmacoes').select('id, meta_id, texto, posicao').order('posicao').order('created_at').order('id')),
+    ]);
+    if (usuario !== usuarioAtual) return false;
+    const erro = respostas.find((r) => r.error)?.error;
+    if (erro) { aviso('Não foi possível carregar suas metas: ' + erro.message, true); return false; }
+    const [rMetas, rAcoes, rParadas, rMedicoes, rMarcacoes, rCheckins, rAfirmacoes] = respostas.map((r) => r.data);
+    metas = rMetas;
+    acoes = rAcoes;
+    paradas = rParadas;
+    medicoes = agruparPorMeta(rMedicoes);
+    afirmacoes = agruparPorMeta(rAfirmacoes);
+    checkins = new Set(rCheckins.map((c) => c.data));
+    marcadas = new Set(rMarcacoes.map((m) => `${m.acao_id}|${m.data}`));
+    feitas = new Map();
+    rMarcacoes.forEach((m) => {
+      const chave = `${m.acao_id}|${segundaDe(m.data)}`;
+      feitas.set(chave, (feitas.get(chave) ?? 0) + 1);
+    });
+    carregado = true;
+    return true;
+  }
+
+  // Depois de gravar: busca de novo e redesenha
+  async function recarregar() {
+    const ok = await carregarTudo();
+    if (ok) redesenhar();
+    return ok;
+  }
+
+  // ---------- metas (lista) ----------
+  // Metas ativas: a principal, depois as de prazo mais próximo; as sem prazo no fim
+  const ordemDasMetas = (a, b) => Number(b.principal) - Number(a.principal)
+    || (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999') || a.created_at.localeCompare(b.created_at);
+
+  function htmlMenuMeta(meta) {
+    const item = (acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-meta="${acao}" data-id="${meta.id}">${texto}</button>`;
+    const itens = [];
+    if (meta.status === 'ativa') {
+      if (!meta.principal) itens.push(item('principal', 'Tornar principal'));
+      itens.push(item('editar', 'Editar'), item('pausar', 'Pausar'), item('concluir', 'Concluir'));
+    } else {
+      itens.push(item('reativar', 'Reativar'));
+    }
+    itens.push(item('excluir', 'Excluir', 'perigo'));
+    return htmlMenu(`Opções de ${meta.titulo}`, itens.join(''));
+  }
+
+  function htmlBarraNumero(meta) {
+    const pct = progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo);
+    return `<div class="barra${pct === 100 ? ' completa' : ''}" aria-hidden="true"><span style="width: ${pct}%"></span></div>`;
+  }
+  const textoNumero = (meta) => `${fmtNumero(valorAtual(meta))} ${meta.unidade} · ${progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo)}%`;
+
+  function htmlLinhaMeta(meta) {
+    const info = [];
+    if (meta.status === 'concluida') info.push(`Concluída em ${fmtDia(meta.concluida_em)}`);
+    else if (meta.prazo) info.push(`Até ${fmtDia(meta.prazo)}`);
+    if (meta.status === 'ativa') {
+      const { fez, total } = resumoSemana(rotinasDa(meta.id), segundaDe(hojeDaMeta()), meta, paradasDa(meta.id), feitas);
+      if (total) info.push(`${fez} de ${total} na semana`);
+    }
+    if (meta.unidade) info.push(textoNumero(meta));
+    return `<li class="linha-meta cartao">
+      <button class="abrir-meta" type="button" data-abrir-meta="${meta.id}">
+        ${meta.principal ? '<span class="selo-principal">Principal</span>' : ''}
+        <span class="nome">${esc(meta.titulo)}</span>
+        ${info.length ? `<span class="meta-info">${esc(info.join(' · '))}</span>` : ''}
+        ${meta.unidade ? htmlBarraNumero(meta) : ''}
+      </button>
+      ${htmlMenuMeta(meta)}</li>`;
+  }
+
+  function desenharMetas() {
+    const alvo = $('#lista-metas');
+    if (!metas.length) { alvo.innerHTML = '<p class="vazio">Nenhuma meta ainda. Comece por uma só.</p>'; return; }
+    const lista = (itens) => `<ul class="lista-metas">${itens.map(htmlLinhaMeta).join('')}</ul>`;
+    const abertas = new Set([...alvo.querySelectorAll('details[open]')].map((d) => d.dataset.secao));
+    const secao = (status, titulo) => {
+      const itens = metas.filter((m) => m.status === status);
+      return itens.length ? `<details class="recolhida" data-secao="${status}"${abertas.has(status) ? ' open' : ''}>
+        <summary><span>${titulo} (${itens.length})</span>${ICONE.baixo}</summary>${lista(itens)}</details>` : '';
+    };
+    const ativas = metas.filter((m) => m.status === 'ativa').sort(ordemDasMetas);
+    alvo.innerHTML = (ativas.length ? lista(ativas) : '<p class="vazio">Nenhuma meta ativa.</p>')
+      + secao('pausada', 'Pausadas') + secao('concluida', 'Concluídas');
+  }
+
+  // As opções da meta aparecem na lista e no detalhe
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-acao-meta]');
+    if (!botao) return;
+    const { acaoMeta, id } = botao.dataset;
+    if (acaoMeta === 'principal') tornarPrincipal(id);
+    if (acaoMeta === 'editar') abrirDialogoMeta(id);
+    if (acaoMeta === 'pausar') mudarStatus(id, 'pausada');
+    if (acaoMeta === 'reativar') mudarStatus(id, 'ativa');
+    if (acaoMeta === 'concluir') mudarStatus(id, 'concluida');
+    if (acaoMeta === 'excluir') excluirMeta(id);
+  });
+
+  async function tornarPrincipal(id) {
+    const atual = metaPrincipal();
+    if (atual && atual.id !== id && !await confirmar({
+      titulo: 'Trocar a meta principal?',
+      texto: `${atual.titulo} volta para a lista, sem perder nada.`,
+      acao: 'Trocar',
+    })) return false;
+    const { error } = await supabase.rpc('definir_principal', { p_meta_id: id });
+    if (error) aviso('Não foi possível trocar a meta principal: ' + error.message, true);
+    else aviso('Meta principal definida!');
+    await recarregar();
+    return !error;
+  }
+
+  async function mudarStatus(id, status) {
+    if (status === 'concluida' && !await confirmar({
+      titulo: 'Concluir esta meta?',
+      texto: 'Ela vai para as concluídas com a data de hoje. Você pode reativar depois.',
+      acao: 'Concluir meta',
+    })) return false;
+    const { error } = await supabase.rpc('mudar_status', { p_meta_id: id, p_status: status, p_hoje: hojeDaMeta() });
+    if (error) aviso('Não foi possível mudar a meta: ' + error.message, true);
+    else aviso({ ativa: 'Meta reativada!', pausada: 'Meta pausada.', concluida: 'Meta concluída!' }[status]);
+    await recarregar();
+    return !error;
+  }
+
+  async function excluirMeta(id) {
+    if (!await confirmar({
+      titulo: 'Excluir esta meta?',
+      texto: 'As respostas, o plano, as marcações, as medições e as anotações dela serão apagados. Não dá para desfazer.',
+      acao: 'Excluir meta',
+      perigo: true,
+    })) return false;
+    const { error } = await supabase.from('metas').delete().eq('id', id);
+    if (error) aviso('Não foi possível excluir a meta: ' + error.message, true);
+    else aviso('Meta excluída.');
+    await recarregar();
+    return !error;
+  }
+
+  // ---------- editor de meta ----------
+  let metaEmEdicao = null;   // id, ou null para meta nova
+
+  $('#nova-meta').addEventListener('click', () => abrirDialogoMeta());
+
+  function abrirDialogoMeta(id) {
+    const meta = id ? metaPorId(id) : null;
+    metaEmEdicao = meta?.id ?? null;
+    $('#titulo-dialogo-meta').textContent = meta ? 'Editar meta' : 'Nova meta';
+    $('#meta-titulo').value = meta?.titulo ?? '';
+    $('#meta-motivo').value = meta?.motivo ?? '';
+    $('#meta-inicio').value = meta?.inicio ?? hojeDaMeta();
+    $('#meta-prazo').value = meta?.prazo ?? '';
+    $('#meta-unidade').value = meta?.unidade ?? '';
+    $('#meta-inicial').value = meta?.unidade ? fmtNumero(meta.valor_inicial) : '';
+    $('#meta-alvo').value = meta?.unidade ? fmtNumero(meta.valor_alvo) : '';
+    $('#caixa-principal').hidden = Boolean(meta);
+    $('#meta-principal').checked = !metaPrincipal();
+    mostrarErroDialogo('#erro-meta');
+    $('#dialogo-meta').showModal();
+  }
+
+  $$('[data-meses]').forEach((b) => b.addEventListener('click', () => {
+    $('#meta-prazo').value = somarMeses($('#meta-inicio').value || hojeDaMeta(), Number(b.dataset.meses));
+  }));
+
+  // Devolve { dados } ou { erro }
+  function lerFormularioMeta() {
+    const valor = (seletor) => $(seletor).value.trim();
+    const dados = { titulo: valor('#meta-titulo'), motivo: valor('#meta-motivo') || null, inicio: valor('#meta-inicio'),
+      prazo: valor('#meta-prazo') || null, unidade: null, valor_inicial: null, valor_alvo: null };
+    if (!dados.titulo) return { erro: 'Escreva o título da meta.' };
+    if (!dados.inicio) return { erro: 'Escolha a data de início.' };
+    if (dados.prazo && dados.prazo <= dados.inicio) return { erro: 'O prazo precisa ser depois do início.' };
+    const numero = [valor('#meta-unidade'), valor('#meta-inicial'), valor('#meta-alvo')];
+    if (numero.some(Boolean)) {
+      if (!numero.every(Boolean)) return { erro: 'Para usar um número, preencha unidade, valor inicial e alvo.' };
+      dados.unidade = numero[0];
+      dados.valor_inicial = lerNumero(numero[1]);
+      dados.valor_alvo = lerNumero(numero[2]);
+      if (dados.valor_inicial === null || dados.valor_alvo === null) return { erro: 'Valor inicial e alvo precisam ser números, como 86,5.' };
+      if (dados.valor_inicial === dados.valor_alvo) return { erro: 'O alvo precisa ser diferente do valor inicial.' };
+    }
+    return { dados };
+  }
+
+  $('#salvar-meta').addEventListener('click', async (e) => {
+    const { dados, erro } = lerFormularioMeta();
+    if (erro) return mostrarErroDialogo('#erro-meta', erro);
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const quer = !metaEmEdicao && $('#meta-principal').checked;
+    const direto = quer && !metaPrincipal();   // sem principal: já nasce como ela
+    const { data, error } = metaEmEdicao
+      ? await supabase.from('metas').update(dados).eq('id', metaEmEdicao).select('id').single()
+      : await supabase.from('metas').insert({ ...dados, principal: direto }).select('id').single();
+    botao.disabled = false;
+    if (error?.code === '23505') {   // outro aparelho definiu uma principal enquanto este formulário estava aberto
+      await recarregar();
+      return mostrarErroDialogo('#erro-meta', 'Outra meta já virou a principal. Salve de novo para trocar.');
+    }
+    if (error) return mostrarErroDialogo('#erro-meta', 'Não foi possível salvar: ' + error.message);
+    const nova = !metaEmEdicao;
+    $('#dialogo-meta').close();
+    aviso(nova ? 'Meta criada!' : 'Meta salva!');
+    await recarregar();
+    if (quer && !direto) await tornarPrincipal(data.id);
+  });
 
   // ---------- autotestes ----------
   // Rodam só com ?testes na URL: abra o console para ver o resultado
@@ -635,6 +1005,8 @@
     igual(textoFrequencia({ vezes_semana: 4 }), '4x por semana', 'vezes');
     igual(lerRota('#access_token=abc'), null, 'volta do Google não é rota');
     igual(lerRota('#meta/00000000-0000-0000-0000-000000000001').segmento, 'plano', 'rota padrão');
+    igual(somarMeses('2026-08-31', 6), '2027-02-28', 'somarMeses fim do mês');
+    igual(somarMeses('2026-12-28', 12), '2027-12-28', 'somarMeses 12');
     igual(fmtNumero(10000), '10.000', 'fmtNumero milhar');
     igual(fmtNumero(86.5), '86,5', 'fmtNumero decimal');
 
