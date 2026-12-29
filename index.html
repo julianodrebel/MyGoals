@@ -78,7 +78,7 @@
           background: var(--superficie); border: 1px solid var(--borda); min-width: 0; }
   .stat span { font-size: 13px; color: var(--suave); }
   .stat b { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.05;
-            font-variant-numeric: tabular-nums; white-space: nowrap; }
+            font-variant-numeric: tabular-nums; }
 
   .selo { flex: none; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--borda-forte); color: var(--texto-2);
           font-family: var(--fonte-titulo); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -239,6 +239,25 @@
   .estado-salvo button { min-height: 44px; padding: 0 12px; }
   .resposta-lida { white-space: pre-line; overflow-wrap: anywhere; color: var(--texto-2); }
 
+  /* ---------- progresso ---------- */
+  .stat small { font-size: 13px; color: var(--suave); }
+  .bloco-numero { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .bloco-numero .valor { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .caixa-grafico { padding: 14px 16px; }
+  .caixa-grafico h3 { font-size: 14px; font-weight: 600; color: var(--texto-2); margin-bottom: 8px; }
+  .grafico { display: block; width: 100%; max-width: 480px; height: auto; }
+  .grafico text { font-family: var(--fonte-titulo); font-size: 12px; fill: var(--suave); font-variant-numeric: tabular-nums; }
+  .grafico .valor-grafico { fill: var(--texto); font-weight: 700; font-size: 13px; }
+  .grafico .fundo-barra { fill: var(--superficie-2); }
+  .grafico .barra-feita { fill: var(--ok); }
+  .grafico .linha { fill: none; stroke: var(--ok); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .grafico .ponto { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
+  .grafico .alvo { stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .grafico .area-toque { fill: transparent; }
+  .notas { margin-top: 10px; }
+  .anotacao { align-items: flex-start; }
+  .anotacao .nota-texto { white-space: pre-line; overflow-wrap: anywhere; }
+
   /* ---------- cadastro ---------- */
   .cadastro-topo { display: flex; flex-direction: column; gap: 6px; padding: 24px 0 16px; }
   .cadastro-topo h1 { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.1; }
@@ -269,6 +288,13 @@
     .nav-botao[aria-current="page"] { background: var(--destaque-fundo); }
     .conteudo { max-width: 1120px; padding: 12px 40px 48px; margin: 0; width: 100%; }
     .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hoje-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+    .hoje-colunas .bloco-acoes { margin-top: 0; }
+    .hoje-colunas .bloco-acoes .convite { margin-top: 0; }
+    #aba-hoje .topo-linha { justify-content: flex-start; }
+    #aba-hoje .conta { margin-left: auto; }
+    .vazio-hoje { max-width: 560px; }
+    #aba-metas, #aba-meta, #aba-cadastro { max-width: 760px; }
     #aviso { bottom: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -474,6 +500,46 @@
         <div class="dialogo-acoes">
           <button class="botao" type="button" data-fechar>Cancelar</button>
           <button id="salvar-afirmacao" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-medicao" class="dialogo cartao" aria-labelledby="titulo-dialogo-medicao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-medicao">Registrar medição</h2>
+        <div class="campos-2">
+          <div class="campo">
+            <label id="rotulo-medicao" for="medicao-valor">Valor</label>
+            <input id="medicao-valor" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="medicao-data">Data</label>
+            <input id="medicao-data" type="date">
+          </div>
+        </div>
+        <p id="erro-medicao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-medicao" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-anotacao" class="dialogo cartao" aria-labelledby="titulo-dialogo-anotacao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-anotacao">Escrever anotação</h2>
+        <div class="campo">
+          <label for="anotacao-texto">Como a meta está andando?</label>
+          <textarea id="anotacao-texto" rows="5"></textarea>
+        </div>
+        <div class="campo">
+          <label for="anotacao-data">Data</label>
+          <input id="anotacao-data" type="date">
+        </div>
+        <p id="erro-anotacao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-anotacao" class="botao primario" type="submit">Salvar</button>
         </div>
       </form>
     </dialog>
@@ -807,6 +873,7 @@
     $('#aba-cadastro').innerHTML = '';
     esquecerPendentes();
     cadastro = null;
+    anotacoes = new Map();
     hashAplicado = '';
     $('#seletor-dia').hidden = true;
     diasAtras = 0;
@@ -1258,10 +1325,10 @@
     $('#dia-depois').disabled = diasAtras === 0;
     $('#hoje-corpo').innerHTML = `
       ${diasAtras ? `<div class="outro-dia"><span>Marcando ${fmtDiaCurto(dia)}</span><button class="botao" type="button" data-voltar-hoje>Voltar para hoje</button></div>` : ''}
-      ${htmlMetaPrincipal(meta)}${htmlDecisoes(meta)}
-      ${diasAtras ? '' : htmlCheckin(meta)}
-      <div id="acoes-principal" class="bloco-acoes"></div>
-      ${htmlOutrasMetas(dia)}`;
+      <div class="hoje-colunas">
+        <div>${htmlMetaPrincipal(meta)}${htmlDecisoes(meta)}${diasAtras ? '' : htmlCheckin(meta)}</div>
+        <div><div id="acoes-principal" class="bloco-acoes"></div>${htmlOutrasMetas(dia)}</div>
+      </div>`;
     desenharAcoesDoDia($('#acoes-principal'), meta.id, dia);
     $$('[data-acoes-de]').forEach((el) => desenharAcoesDoDia(el, el.dataset.acoesDe, dia));
   }
@@ -1835,6 +1902,213 @@
       desfazer: () => checkins.delete(dia),
       gravar: () => supabase.from('checkins').upsert({ data: dia, meta_id: metaId }, { onConflict: 'user_id,data', ignoreDuplicates: true }),
     });
+  }
+
+  // ---------- progresso ----------
+  let anotacoes = new Map();   // metaId -> lista, da mais recente para a mais antiga
+  const SEMANAS_NO_GRAFICO = 12;
+
+  // As marcações vêm somadas por semana: uma linha por dia passaria do limite de 1000 linhas do banco
+  async function carregarProgresso(metaId) {
+    const usuario = usuarioAtual;
+    const [semanas, notas] = await Promise.all([
+      buscarTudo(() => supabase.from('marcacoes_semana').select('acao_id, semana, feitas').eq('meta_id', metaId).order('semana').order('acao_id')),
+      buscarTudo(() => supabase.from('anotacoes').select('id, meta_id, data, texto').eq('meta_id', metaId)
+        .order('data', { ascending: false }).order('created_at', { ascending: false }).order('id')),
+    ]);
+    if (usuario !== usuarioAtual) return false;
+    const erro = semanas.error ?? notas.error;
+    if (erro) { aviso('Não foi possível carregar o progresso: ' + erro.message, true); return false; }
+    semanas.data.forEach((s) => feitas.set(`${s.acao_id}|${s.semana}`, s.feitas));
+    anotacoes.set(metaId, notas.data);
+    return true;
+  }
+
+  desenharSegmento.progresso = async (container, metaId) => {
+    if (anotacoes.has(metaId)) desenharProgresso(container, metaId); else container.innerHTML = '<p class="dica">Carregando…</p>';
+    if (await carregarProgresso(metaId) && container.isConnected) desenharProgresso(container, metaId);
+  };
+
+  // Semanas fechadas que tinham algo previsto, da mais antiga para a mais recente
+  function semanasFechadas(metaId) {
+    const meta = metaPorId(metaId);
+    const rotinas = rotinasDa(metaId);
+    const atual = segundaDe(hojeDaMeta());
+    return Array.from({ length: SEMANAS_NO_GRAFICO }, (_, i) => somarDias(atual, -7 * (SEMANAS_NO_GRAFICO - i)))
+      .map((segunda) => ({ segunda, ...resumoSemana(rotinas, segunda, meta, paradasDa(metaId), feitas) }))
+      .filter((s) => s.total)
+      .map((s) => ({ segunda: s.segunda, pct: Math.round(100 * s.fez / s.total), fez: s.fez, total: s.total }));
+  }
+
+  const L = 340;   // largura dos gráficos; o SVG acompanha a largura da tela
+
+  function graficoSemanas(semanas) {
+    const [topo, altura] = [20, 90];
+    const passo = L / SEMANAS_NO_GRAFICO;
+    const largura = passo - 8;
+    const inicio = L - passo * semanas.length;   // encostado à direita: a última barra é a semana passada
+    const barras = semanas.map((s, i) => {
+      const x = inicio + i * passo + 4;
+      const h = s.pct ? Math.max(4, altura * s.pct / 100) : 0;
+      return `<g><title>Semana de ${fmtDiaMes(s.segunda)}: ${s.fez} de ${s.total} (${s.pct}%)</title>
+        <rect class="fundo-barra" x="${x}" y="${topo}" width="${largura}" height="${altura}" rx="4"/>
+        <rect class="barra-feita" x="${x}" y="${topo + altura - h}" width="${largura}" height="${h}" rx="4"/>
+        <text class="valor-grafico" x="${x + largura / 2}" y="${topo - 6}" text-anchor="middle">${s.pct}</text></g>`;
+    }).join('');
+    const rotulo = (i, ancora, x) => `<text x="${x}" y="${topo + altura + 16}" text-anchor="${ancora}">${fmtDiaMes(semanas[i].segunda)}</text>`;
+    const media = Math.round(semanas.reduce((n, s) => n + s.pct, 0) / semanas.length);
+    return `<svg class="grafico" viewBox="0 0 ${L} ${topo + altura + 22}" role="img"
+      aria-label="Ações cumpridas nas últimas ${plural(semanas.length, 'semana fechada', 'semanas fechadas')}: média de ${media}%, ${semanas.at(-1).pct}% na semana passada">
+      ${barras}${semanas.length > 1 ? rotulo(0, 'start', inicio + 4) : ''}${rotulo(semanas.length - 1, 'end', L - 4)}</svg>`;
+  }
+
+  // pontos: [{ data, valor }] em ordem de data, pelo menos dois
+  function graficoMedicoes(pontos, alvo, unidade) {
+    const [topo, altura, margem] = [22, 110, 10];
+    const valores = [...pontos.map((p) => p.valor), alvo];
+    const [min, max] = [Math.min(...valores), Math.max(...valores)];
+    const [de, ate] = [pontos[0].data, pontos.at(-1).data];
+    const x = (data) => margem + (L - 2 * margem) * diffDias(de, data) / diffDias(de, ate);
+    const y = (valor) => topo + altura * (max - valor) / ((max - min) || 1);
+    const ultimo = pontos.at(-1);
+    const yUltimo = y(ultimo.valor);
+    const texto = (v) => `${fmtNumero(v)} ${esc(unidade)}`;
+    // O rótulo do alvo foge do lado em que a linha dele encosta no último valor
+    const yAlvo = y(alvo) + (alvo >= ultimo.valor ? -7 : 16);
+    return `<svg class="grafico" viewBox="0 0 ${L} ${topo + altura + 40}" role="img"
+      aria-label="Medições de ${fmtDia(de)} a ${fmtDia(ate)}: de ${texto(pontos[0].valor)} para ${texto(ultimo.valor)}; alvo de ${texto(alvo)}">
+      <line class="alvo" x1="0" x2="${L}" y1="${y(alvo)}" y2="${y(alvo)}"/>
+      <text x="0" y="${yAlvo}">alvo ${texto(alvo)}</text>
+      <polyline class="linha" points="${pontos.map((p) => `${x(p.data)},${y(p.valor)}`).join(' ')}"/>
+      ${pontos.map((p) => `<g><title>${fmtDia(p.data)}: ${texto(p.valor)}</title><circle class="ponto" cx="${x(p.data)}" cy="${y(p.valor)}" r="${pontos.length > 40 ? 3 : 5}"/>
+        <circle class="area-toque" cx="${x(p.data)}" cy="${y(p.valor)}" r="14"/></g>`).join('')}
+      <text class="valor-grafico" x="${L}" y="${yUltimo + (alvo >= ultimo.valor ? 20 : -10)}" text-anchor="end">${texto(ultimo.valor)}</text>
+      <text x="0" y="${topo + altura + 36}">${fmtDiaMes(de)}</text><text x="${L}" y="${topo + altura + 36}" text-anchor="end">${fmtDiaMes(ate)}</text></svg>`;
+  }
+
+  let historicoAberto = null;   // meta com o histórico de medições aberto
+  document.addEventListener('toggle', (e) => {
+    if (e.target.id === 'medicoes' && e.target.isConnected) historicoAberto = e.target.open ? e.target.dataset.meta : null;
+  }, true);
+
+  function htmlNumero(meta, leitura) {
+    const lista = medicoes.get(meta.id) ?? [];
+    const item = (data, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-medicao="${acao}" data-meta="${meta.id}" data-dia="${data}">${texto}</button>`;
+    return `<div class="grupo-titulo"><h2 class="sobretitulo">Número</h2><span class="meta-info">de ${fmtNumero(meta.valor_inicial)} para ${fmtNumero(meta.valor_alvo)} ${esc(meta.unidade)}</span></div>
+      <div class="bloco-numero cartao"><div class="topo-linha"><span class="valor">${fmtNumero(valorAtual(meta))} ${esc(meta.unidade)}</span>
+        <span class="valor">${progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo)}%</span></div>${htmlBarraNumero(meta)}
+        ${lista.length > 1 ? graficoMedicoes(lista, meta.valor_alvo, meta.unidade) : ''}
+        ${leitura ? '' : `<button class="botao largo" type="button" data-nova-medicao="${meta.id}">Registrar medição</button>`}</div>
+      ${lista.length ? `<details id="medicoes" class="recolhida" data-meta="${meta.id}"${historicoAberto === meta.id ? ' open' : ''}><summary><span>Histórico (${lista.length})</span>${ICONE.baixo}</summary>
+        <ul class="lista-acoes">${[...lista].reverse().map((m) => `<li class="linha-acao cartao"><span class="texto"><span class="nome">${fmtNumero(m.valor)} ${esc(meta.unidade)}</span>
+          <span class="meta-info">${fmtDia(m.data)}</span></span>${leitura ? '' : htmlMenu(`Opções da medição de ${fmtDia(m.data)}`, item(m.data, 'editar', 'Editar') + item(m.data, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+
+  function desenharProgresso(container, metaId) {
+    const meta = metaPorId(metaId);
+    if (!meta) return;
+    const leitura = meta.status !== 'ativa';
+    const hoje = hojeDaMeta();
+    const rotinas = rotinasDa(metaId);
+    const etapas = etapasDa(metaId);
+    const semana = resumoSemana(rotinas, segundaDe(hoje), meta, paradasDa(metaId), feitas);
+    const media = constancia(rotinas, hoje, meta, paradasDa(metaId), feitas);
+    const { passaram } = tempoDaMeta(meta, hoje);
+    const fechadas = semanasFechadas(metaId);
+    const stat = (rotulo, valor, nota = '') => `<div class="stat"><span>${rotulo}</span><b>${valor}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
+    const notas = anotacoes.get(metaId) ?? [];
+    const itemNota = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-anotacao="${acao}" data-meta="${metaId}" data-id="${id}">${texto}</button>`;
+
+    container.innerHTML = `
+      <div class="resumo">
+        ${stat('Semana', semana.total ? `${semana.fez} de ${semana.total}` : '–')}
+        ${stat('Constância', media === null ? '–' : `${media}%`, media === null && semana.total ? 'Primeira semana em andamento' : '')}
+        ${stat('Etapas', etapas.length ? `${etapas.filter((e) => e.concluida_em).length} de ${etapas.length}` : '–')}
+        ${stat('Tempo', meta.prazo ? `${passaram} de ${diffDias(meta.inicio, meta.prazo)}` : passaram, passaram === 1 && !meta.prazo ? 'dia' : 'dias')}
+      </div>
+      ${htmlDecisoes(meta)}
+      ${fechadas.length ? `<div class="caixa-grafico cartao"><h3>Ações cumpridas por semana (%)</h3>${graficoSemanas(fechadas)}</div>` : ''}
+      ${meta.unidade ? htmlNumero(meta, leitura) : ''}
+      <div class="grupo-titulo"><h2 class="sobretitulo">Anotações</h2></div>
+      ${leitura ? '' : `<button class="botao largo" type="button" data-nova-anotacao="${metaId}">Escrever anotação</button>`}
+      ${notas.length ? `<ul class="lista-acoes notas">${notas.map((n) => `<li class="linha-acao anotacao cartao"><span class="texto"><span class="meta-info">${fmtDia(n.data)}</span>
+        <span class="nota-texto">${esc(n.texto)}</span></span>${leitura ? '' : htmlMenu(`Opções da anotação de ${fmtDia(n.data)}`, itemNota(n.id, 'editar', 'Editar') + itemNota(n.id, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul>` : leitura ? '<p class="dica">Nenhuma anotação.</p>' : ''}`;
+  }
+
+  // Data de medição ou anotação: precisa existir e não pode ser no futuro
+  const erroNaData = (data) => !data ? 'Escolha a data.' : data > hojeDaMeta() ? 'A data não pode ser no futuro.' : null;
+
+  let medicaoEmEdicao = null;   // { metaId, data } — data só ao editar
+  function abrirDialogoMedicao(metaId, data) {
+    medicaoEmEdicao = { metaId, data };
+    const meta = metaPorId(metaId);
+    $('#titulo-dialogo-medicao').textContent = data ? 'Editar medição' : 'Registrar medição';
+    $('#rotulo-medicao').textContent = `Valor (${meta.unidade})`;
+    $('#medicao-valor').value = data ? fmtNumero(medicoes.get(metaId).find((m) => m.data === data).valor) : '';
+    $('#medicao-data').value = data ?? hojeDaMeta();
+    mostrarErroDialogo('#erro-medicao');
+    $('#dialogo-medicao').showModal();
+  }
+  $('#salvar-medicao').addEventListener('click', async (e) => {
+    const valor = lerNumero($('#medicao-valor').value);
+    const data = $('#medicao-data').value;
+    if (valor === null) return mostrarErroDialogo('#erro-medicao', 'O valor precisa ser um número, como 86,5.');
+    if (erroNaData(data)) return mostrarErroDialogo('#erro-medicao', erroNaData(data));
+    const { metaId, data: antiga } = medicaoEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    let { error } = await supabase.from('medicoes').upsert({ meta_id: metaId, data, valor }, { onConflict: 'meta_id,data' });
+    if (!error && antiga && antiga !== data) ({ error } = await supabase.from('medicoes').delete().eq('meta_id', metaId).eq('data', antiga));
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-medicao', 'Não foi possível salvar: ' + error.message);
+    $('#dialogo-medicao').close();
+    await recarregar();
+    aviso('Medição salva!');
+  });
+
+  let anotacaoEmEdicao = null;   // { metaId, id }
+  function abrirDialogoAnotacao(metaId, id) {
+    const nota = id ? anotacoes.get(metaId).find((n) => n.id === id) : null;
+    anotacaoEmEdicao = { metaId, id };
+    $('#titulo-dialogo-anotacao').textContent = id ? 'Editar anotação' : 'Escrever anotação';
+    $('#anotacao-texto').value = nota?.texto ?? '';
+    $('#anotacao-data').value = nota?.data ?? hojeDaMeta();
+    mostrarErroDialogo('#erro-anotacao');
+    $('#dialogo-anotacao').showModal();
+  }
+  $('#salvar-anotacao').addEventListener('click', async (e) => {
+    const dados = { texto: $('#anotacao-texto').value.trim(), data: $('#anotacao-data').value };
+    if (!dados.texto) return mostrarErroDialogo('#erro-anotacao', 'Escreva a anotação.');
+    if (erroNaData(dados.data)) return mostrarErroDialogo('#erro-anotacao', erroNaData(dados.data));
+    const { metaId, id } = anotacaoEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error } = id ? await supabase.from('anotacoes').update(dados).eq('id', id)
+      : await supabase.from('anotacoes').insert({ ...dados, meta_id: metaId });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-anotacao', 'Não foi possível salvar: ' + error.message);
+    $('#dialogo-anotacao').close();
+    await recarregar();
+    aviso('Anotação salva!');
+  });
+
+  document.addEventListener('click', async (e) => {
+    const novaMedicao = e.target.closest('[data-nova-medicao]');
+    if (novaMedicao) abrirDialogoMedicao(novaMedicao.dataset.novaMedicao);
+    const novaAnotacao = e.target.closest('[data-nova-anotacao]');
+    if (novaAnotacao) abrirDialogoAnotacao(novaAnotacao.dataset.novaAnotacao);
+    const medicao = e.target.closest('[data-acao-medicao]')?.dataset;
+    if (medicao?.acaoMedicao === 'editar') abrirDialogoMedicao(medicao.meta, medicao.dia);
+    if (medicao?.acaoMedicao === 'excluir') excluirRegistro('Excluir esta medição?', () => supabase.from('medicoes').delete().eq('meta_id', medicao.meta).eq('data', medicao.dia));
+    const nota = e.target.closest('[data-acao-anotacao]')?.dataset;
+    if (nota?.acaoAnotacao === 'editar') abrirDialogoAnotacao(nota.meta, nota.id);
+    if (nota?.acaoAnotacao === 'excluir') excluirRegistro('Excluir esta anotação?', () => supabase.from('anotacoes').delete().eq('id', nota.id));
+  });
+  async function excluirRegistro(titulo, apagar) {
+    if (!await confirmar({ titulo, texto: 'Não dá para desfazer.', acao: 'Excluir', perigo: true })) return;
+    const { error } = await apagar();
+    if (error) aviso('Não foi possível excluir: ' + error.message, true); else aviso('Excluído.');
+    await recarregar();
   }
 
   // ---------- cadastro ----------
