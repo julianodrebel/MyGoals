@@ -190,6 +190,26 @@
   .segmentos a { display: grid; place-items: center; min-height: 44px; border-radius: 12px; color: var(--suave); font-weight: 600; text-decoration: none; }
   .segmentos a[aria-current] { background: var(--superficie-2); color: var(--texto); }
 
+  /* ---------- plano de ação ---------- */
+  .lista-acoes { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lista-vazia { margin: 0 4px 14px; }
+  .linha-acao { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 6px 8px 16px; }
+  .linha-acao .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .linha-acao .nome { font-weight: 600; overflow-wrap: anywhere; }
+  .linha-acao .meta-info.atrasada { color: var(--erro); font-weight: 600; }
+  .linha-acao.feita .nome { color: var(--suave); }
+  .marcar { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--borda-forte); background: transparent;
+            color: transparent; display: grid; place-items: center; padding: 0; }
+  .marcar.redondo { border-radius: 22px; }
+  .marcar[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .marcar:disabled { opacity: .5; cursor: default; }
+  .escolha-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .escolha-modo .botao { padding: 0 8px; }
+  .escolha-modo [aria-pressed="true"] { border-color: var(--destaque); background: var(--destaque-fundo); }
+  .dias-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .dia { min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--borda); background: transparent; font-weight: 700; }
+  .dia[aria-pressed="true"] { border-color: var(--destaque); background: var(--destaque-fundo); color: var(--destaque); }
+
   /* ---------- nova identidade ---------- */
   .perguntas { display: flex; flex-direction: column; gap: 14px; }
   .perguntas .campo { margin: 0; }
@@ -362,6 +382,64 @@
         <div class="dialogo-acoes">
           <button class="botao" type="button" data-fechar>Cancelar</button>
           <button id="salvar-meta" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-rotina" class="dialogo cartao" aria-labelledby="titulo-dialogo-rotina">
+      <form novalidate>
+        <h2 id="titulo-dialogo-rotina">Nova rotina</h2>
+        <div class="campo">
+          <label for="rotina-titulo">O que você vai fazer?</label>
+          <input id="rotina-titulo" type="text" maxlength="200" placeholder="Treinar" autocomplete="off">
+        </div>
+        <div class="campo">
+          <span class="rotulo-campo">Com que frequência?</span>
+          <div class="escolha-modo">
+            <button type="button" class="botao" data-modo="vezes" aria-pressed="true">Vezes por semana</button>
+            <button type="button" class="botao" data-modo="dias" aria-pressed="false">Dias fixos</button>
+          </div>
+        </div>
+        <div id="modo-vezes" class="campo">
+          <label for="rotina-vezes">Quantas vezes</label>
+          <select id="rotina-vezes"><option value="1">1 vez por semana</option><option value="2">2 vezes por semana</option><option value="3">3 vezes por semana</option><option value="4">4 vezes por semana</option><option value="5">5 vezes por semana</option><option value="6">6 vezes por semana</option><option value="7">7 vezes por semana</option></select>
+        </div>
+        <div id="modo-dias" class="campo" hidden>
+          <span class="rotulo-campo">Quais dias</span>
+          <div class="dias-semana">
+            <button type="button" class="dia" data-dia-semana="1" aria-pressed="false" aria-label="segunda">S</button>
+            <button type="button" class="dia" data-dia-semana="2" aria-pressed="false" aria-label="terça">T</button>
+            <button type="button" class="dia" data-dia-semana="3" aria-pressed="false" aria-label="quarta">Q</button>
+            <button type="button" class="dia" data-dia-semana="4" aria-pressed="false" aria-label="quinta">Q</button>
+            <button type="button" class="dia" data-dia-semana="5" aria-pressed="false" aria-label="sexta">S</button>
+            <button type="button" class="dia" data-dia-semana="6" aria-pressed="false" aria-label="sábado">S</button>
+            <button type="button" class="dia" data-dia-semana="7" aria-pressed="false" aria-label="domingo">D</button>
+          </div>
+        </div>
+        <p id="dica-rotina" class="dica" hidden>Uma nova frequência vale a partir da próxima segunda-feira, para não mudar as semanas que passaram.</p>
+        <p id="erro-rotina" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-rotina" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-etapa" class="dialogo cartao" aria-labelledby="titulo-dialogo-etapa">
+      <form novalidate>
+        <h2 id="titulo-dialogo-etapa">Nova etapa</h2>
+        <div class="campo">
+          <label for="etapa-titulo">O que precisa ser feito?</label>
+          <input id="etapa-titulo" type="text" maxlength="200" placeholder="Marcar nutricionista" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="etapa-prazo">Prazo (opcional)</label>
+          <input id="etapa-prazo" type="date">
+        </div>
+        <p id="erro-etapa" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-etapa" class="botao primario" type="submit">Salvar</button>
         </div>
       </form>
     </dialog>
@@ -782,13 +860,15 @@
     redesenhar();
   }
 
-  // Desenha de novo a tela que está visível, a partir do estado
+  // Desenha de novo a tela que está visível, a partir do estado, sem perder o foco do teclado
   function redesenhar() {
     if (!usuarioAtual || !carregado) return;
+    const foco = document.activeElement?.dataset?.foco;
     if (telaVisivel === 'hoje') desenharHoje();
     if (telaVisivel === 'metas') desenharMetas();
     if (telaVisivel === 'cadastro') desenharCadastro();
     if (telaVisivel === 'meta') { const rota = lerRota(location.hash); desenharMeta(rota.id, rota.segmento); }
+    if (foco) $(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
   }
 
   // ---------- dados ----------
@@ -820,9 +900,31 @@
     return mapa;
   }
 
+  // Marcações mudam a tela antes do banco. Enquanto uma não volta, outro toque nela é ignorado.
+  const gravando = new Map();   // chave -> promessa
+  let escritas = 0;             // muda a cada gravação, para uma leitura simultânea saber que ficou velha
+  async function gravarOtimista({ chave, aplicar, desfazer, gravar }) {
+    if (gravando.has(chave)) return;
+    const usuario = usuarioAtual;
+    escritas++;
+    aplicar();
+    const promessa = Promise.resolve().then(gravar);   // a consulta do supabase-js roda a cada await; a promessa, uma vez só
+    gravando.set(chave, promessa);
+    redesenhar();
+    const { error } = await promessa;
+    gravando.delete(chave);
+    escritas++;
+    if (!error || usuario !== usuarioAtual) return;
+    desfazer();
+    redesenhar();
+    aviso('Não foi possível salvar: ' + error.message, true);
+  }
+
   // Busca tudo o que as telas Hoje e Metas usam. Se algo falhar, o estado anterior continua valendo.
   async function carregarTudo() {
     const usuario = usuarioAtual;
+    while (gravando.size) await Promise.all(gravando.values());
+    const escritasAntes = escritas;
     const desde = segundaDe(somarDias(hojeDaMeta(), -7));
     const respostas = await Promise.all([
       buscarTudo(() => supabase.from('metas').select('*').order('created_at').order('id')),
@@ -836,6 +938,7 @@
     if (usuario !== usuarioAtual) return false;
     const erro = respostas.find((r) => r.error)?.error;
     if (erro) { aviso('Não foi possível carregar suas metas: ' + erro.message, true); return false; }
+    if (escritas !== escritasAntes) return carregarTudo();   // algo foi marcado durante a leitura
     const [rMetas, rAcoes, rParadas, rMedicoes, rMarcacoes, rCheckins, rAfirmacoes] = respostas.map((r) => r.data);
     metas = rMetas;
     acoes = rAcoes;
@@ -1290,13 +1393,240 @@
     if (await carregarRespostas(metaId) && container.isConnected && !pendentes.size && !editando()) montar();
   };
 
+  // ---------- plano de ação ----------
+  const fmtDiaMes = (dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
+  const itemPlano = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-plano="${acao}" data-id="${id}">${texto}</button>`;
+
+  function menuDaAcao(acao, i, total, extras = '') {
+    return htmlMenu(`Opções de ${acao.titulo}`, itemPlano(acao.id, 'editar', 'Editar')
+      + (i > 0 ? itemPlano(acao.id, 'subir', 'Mover para cima') : '') + (i < total - 1 ? itemPlano(acao.id, 'descer', 'Mover para baixo') : '')
+      + extras + itemPlano(acao.id, 'excluir', 'Excluir', 'perigo'));
+  }
+
+  const botaoEtapa = (etapa, dia, desligado = false) => `<button class="marcar redondo" type="button" data-marcar-etapa="${etapa.id}" data-dia="${dia}" data-foco="e-${etapa.id}"
+    aria-pressed="${Boolean(etapa.concluida_em)}" aria-label="${esc(etapa.titulo)}"${desligado ? ' disabled' : ''}>${ICONE.check}</button>`;
+
+  function desenharPlano(container, metaId) {
+    const meta = metaPorId(metaId);
+    const leitura = meta.status !== 'ativa';
+    const hoje = hojeDaMeta();
+    const segunda = segundaDe(hoje);
+    const grupos = agruparRotinas(rotinasDa(metaId), hoje);
+    const vigentes = grupos.filter((g) => !g.encerrada);
+    const encerradas = grupos.filter((g) => g.encerrada);
+    const semana = resumoSemana(rotinasDa(metaId), segunda, meta, paradasDa(metaId), feitas);
+    const etapas = etapasDa(metaId);
+
+    const linhaRotina = (g, i) => {
+      const esperadas = esperadasNaSemana(g.atual, segunda, meta, paradasDa(metaId));
+      const troca = g.futura ? `, muda para ${textoFrequencia(g.futura)} em ${fmtDiaMes(g.futura.inicio)}` : '';
+      return `<li class="linha-acao cartao"><span class="texto"><span class="nome">${esc(g.atual.titulo)}</span>
+        <span class="meta-info">${textoFrequencia(g.atual)}${troca}${esperadas && !leitura ? ` · ${feitas.get(`${g.atual.id}|${segunda}`) ?? 0} de ${esperadas} na semana` : ''}</span></span>
+        ${leitura ? '' : menuDaAcao(g.atual, i, vigentes.length, itemPlano(g.atual.id, 'encerrar', 'Encerrar'))}</li>`;
+    };
+    const linhaEncerrada = (g) => `<li class="linha-acao cartao"><span class="texto"><span class="nome">${esc(g.atual.titulo)}</span>
+      <span class="meta-info">${textoFrequencia(g.atual)} · até ${fmtDia(g.atual.fim)}</span></span>
+      ${leitura ? '' : htmlMenu(`Opções de ${g.atual.titulo}`, itemPlano(g.atual.id, 'excluir', 'Excluir', 'perigo'))}</li>`;
+    const linhaEtapa = (e, i) => {
+      const atrasada = !e.concluida_em && e.prazo && e.prazo < hoje;
+      const info = e.concluida_em ? `feita em ${fmtDiaMes(e.concluida_em)}` : e.prazo ? `${atrasada ? 'atrasada, era ' : ''}até ${fmtDiaMes(e.prazo)}` : '';
+      return `<li class="linha-acao cartao${e.concluida_em ? ' feita' : ''}">${botaoEtapa(e, hoje, leitura)}
+        <span class="texto"><span class="nome">${esc(e.titulo)}</span>${info ? `<span class="meta-info${atrasada ? ' atrasada' : ''}">${info}</span>` : ''}</span>
+        ${leitura ? '' : menuDaAcao(e, i, etapas.length)}</li>`;
+    };
+    const lista = (linhas, vazio) => linhas.length ? `<ul class="lista-acoes">${linhas.join('')}</ul>` : `<p class="dica lista-vazia">${vazio}</p>`;
+    const aberta = Boolean(container.querySelector('details[open]'));
+
+    container.innerHTML = `
+      <div class="grupo-titulo"><h2 class="sobretitulo">Rotinas</h2>${semana.total && !leitura ? `<span class="meta-info">Semana: ${semana.fez} de ${semana.total}</span>` : ''}</div>
+      ${lista(vigentes.map(linhaRotina), 'O que você vai repetir toda semana.')}
+      ${leitura ? '' : '<button class="botao largo" type="button" data-nova-rotina>Adicionar rotina</button>'}
+      ${encerradas.length ? `<details class="recolhida"${aberta ? ' open' : ''}><summary><span>Encerradas (${encerradas.length})</span>${ICONE.baixo}</summary>${lista(encerradas.map(linhaEncerrada))}</details>` : ''}
+      <div class="grupo-titulo"><h2 class="sobretitulo">Etapas</h2>${etapas.length ? `<span class="meta-info">${etapas.filter((e) => e.concluida_em).length} de ${etapas.length}</span>` : ''}</div>
+      ${lista(etapas.map(linhaEtapa), 'O que precisa ser feito uma vez só.')}
+      ${leitura ? '' : '<button class="botao largo" type="button" data-nova-etapa>Adicionar etapa</button>'}`;
+    container.dataset.metaPlano = metaId;
+  }
+  desenharSegmento.plano = desenharPlano;
+
+  const acaoPorId = (id) => acoes.find((a) => a.id === id);
+  const grupoDaRotina = (id) => agruparRotinas(rotinasDa(acaoPorId(id).meta_id), hojeDaMeta()).find((g) => g.versoes.some((v) => v.id === id));
+
+  document.addEventListener('click', (e) => {
+    const metaId = e.target.closest('[data-meta-plano]')?.dataset.metaPlano;
+    if (e.target.closest('[data-nova-rotina]')) return abrirDialogoRotina(metaId);
+    if (e.target.closest('[data-nova-etapa]')) return abrirDialogoEtapa(metaId);
+    const marcarE = e.target.closest('[data-marcar-etapa]');
+    if (marcarE) return alternarEtapa(marcarE.dataset.marcarEtapa, marcarE.dataset.dia);
+    const botao = e.target.closest('[data-acao-plano]');
+    const acao = botao && acaoPorId(botao.dataset.id);
+    if (!acao) return;
+    const fazer = botao.dataset.acaoPlano;
+    if (fazer === 'editar') (acao.tipo === 'rotina' ? abrirDialogoRotina : abrirDialogoEtapa)(acao.meta_id, acao.id);
+    if (fazer === 'subir') moverAcao(acao, -1);
+    if (fazer === 'descer') moverAcao(acao, 1);
+    if (fazer === 'encerrar') encerrarRotina(acao.id);
+    if (fazer === 'excluir') excluirAcao(acao);
+  });
+
+  // Grava a posição igual ao índice. Cada grupo é uma lista de ids que ficam juntos (versões de uma rotina).
+  async function reordenar(tabela, grupos) {
+    const respostasBanco = await Promise.all(grupos.map((ids, i) => supabase.from(tabela).update({ posicao: i }).in('id', ids)));
+    const erro = respostasBanco.find((r) => r.error)?.error;
+    if (erro) aviso('Não foi possível mudar a ordem: ' + erro.message, true);
+    await recarregar();
+  }
+  function trocarDeLugar(lista, i, sentido) {
+    const nova = [...lista];
+    [nova[i], nova[i + sentido]] = [nova[i + sentido], nova[i]];
+    return nova;
+  }
+
+  function moverAcao(acao, sentido) {
+    const grupos = acao.tipo === 'rotina'
+      ? agruparRotinas(rotinasDa(acao.meta_id), hojeDaMeta()).filter((g) => !g.encerrada).map((g) => g.versoes.map((v) => v.id))
+      : etapasDa(acao.meta_id).map((e) => [e.id]);
+    reordenar('acoes', trocarDeLugar(grupos, grupos.findIndex((ids) => ids.includes(acao.id)), sentido));
+  }
+
+  const proximaPosicao = (lista) => Math.max(-1, ...lista.map((x) => x.posicao)) + 1;
+
+  let rotinaEmEdicao = null;   // { metaId, id } — id vazio para rotina nova
+  function mudarModo(modo) {
+    $$('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+    $('#modo-vezes').hidden = modo !== 'vezes';
+    $('#modo-dias').hidden = modo !== 'dias';
+  }
+  $$('[data-modo]').forEach((b) => b.addEventListener('click', () => mudarModo(b.dataset.modo)));
+  $$('[data-dia-semana]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+
+  function abrirDialogoRotina(metaId, id) {
+    const grupo = id ? grupoDaRotina(id) : null;
+    const vale = grupo?.futura ?? grupo?.atual;   // com troca pendente, o formulário mostra a frequência nova
+    rotinaEmEdicao = { metaId, id };
+    $('#titulo-dialogo-rotina').textContent = id ? 'Editar rotina' : 'Nova rotina';
+    $('#rotina-titulo').value = vale?.titulo ?? '';
+    $('#rotina-vezes').value = String(vale?.vezes_semana ?? 3);
+    $$('[data-dia-semana]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(vale?.dias_semana?.includes(Number(b.dataset.diaSemana))))));
+    mudarModo(vale?.dias_semana ? 'dias' : 'vezes');
+    $('#dica-rotina').hidden = !id;
+    mostrarErroDialogo('#erro-rotina');
+    $('#dialogo-rotina').showModal();
+  }
+
+  const mesmaFrequencia = (a, b) => a.vezes_semana === b.vezes_semana && String(a.dias_semana ?? '') === String(b.dias_semana ?? '');
+
+  $('#salvar-rotina').addEventListener('click', async (e) => {
+    const titulo = $('#rotina-titulo').value.trim();
+    const porDias = !$('#modo-dias').hidden;
+    const dias = [...$$('[data-dia-semana][aria-pressed="true"]')].map((b) => Number(b.dataset.diaSemana));
+    if (!titulo) return mostrarErroDialogo('#erro-rotina', 'Escreva o título da rotina.');
+    if (porDias && !dias.length) return mostrarErroDialogo('#erro-rotina', 'Escolha pelo menos um dia.');
+    const frequencia = { dias_semana: porDias ? dias : null, vezes_semana: porDias ? null : Number($('#rotina-vezes').value) };
+    const { metaId, id } = rotinaEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error, msg } = id ? await alterarRotina(grupoDaRotina(id), titulo, frequencia) : await supabase.from('acoes').insert({
+      meta_id: metaId, tipo: 'rotina', titulo, ...frequencia, inicio: hojeDaMeta(), posicao: proximaPosicao(rotinasDa(metaId)) });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-rotina', 'Não foi possível salvar: ' + error.message);
+    $('#dialogo-rotina').close();
+    await recarregar();
+    aviso(msg ?? (id ? 'Rotina salva!' : 'Rotina criada!'));
+  });
+
+  // O título muda em todas as versões; a frequência, só a partir da próxima segunda (função do banco)
+  async function alterarRotina(grupo, titulo, frequencia) {
+    const { atual, futura, versoes } = grupo;
+    if (titulo !== atual.titulo) {
+      const { error } = await supabase.from('acoes').update({ titulo }).in('id', versoes.map((v) => v.id));
+      if (error) return { error };
+    }
+    if (mesmaFrequencia(frequencia, futura ?? atual)) return {};
+    if (futura && mesmaFrequencia(frequencia, atual)) {   // desistiu da troca: volta a valer a frequência atual
+      const { error } = await supabase.from('acoes').delete().eq('id', futura.id);
+      if (error) return { error };
+      return supabase.from('acoes').update({ fim: null }).eq('id', atual.id);
+    }
+    const alvo = futura ?? atual;
+    const { data, error } = await supabase.rpc('trocar_frequencia', { p_acao_id: alvo.id, p_dias: frequencia.dias_semana, p_vezes: frequencia.vezes_semana, p_hoje: hojeDaMeta() });
+    if (error) return { error };
+    if (data === atual.id) return {};
+    return { msg: `A nova frequência vale a partir de ${fmtDiaMes(futura?.inicio ?? somarDias(segundaDe(hojeDaMeta()), 7))}.` };
+  }
+
+  async function encerrarRotina(id) {
+    const { atual, futura } = grupoDaRotina(id);
+    if (futura) {
+      const { error } = await supabase.from('acoes').delete().eq('id', futura.id);
+      if (error) return aviso('Não foi possível encerrar: ' + error.message, true);
+    }
+    const { error } = await supabase.from('acoes').update({ fim: hojeDaMeta() }).eq('id', atual.id);
+    if (error) aviso('Não foi possível encerrar: ' + error.message, true); else aviso('Rotina encerrada.');
+    await recarregar();
+  }
+
+  async function excluirAcao(acao) {
+    const rotina = acao.tipo === 'rotina';
+    if (!await confirmar({
+      titulo: rotina ? 'Excluir esta rotina?' : 'Excluir esta etapa?',
+      texto: rotina ? 'Excluir apaga também as marcações. Para parar e guardar o histórico, use Encerrar.' : 'Não dá para desfazer.',
+      acao: 'Excluir',
+      perigo: true,
+    })) return;
+    const ids = rotina ? grupoDaRotina(acao.id).versoes.map((v) => v.id) : [acao.id];
+    const { error } = await supabase.from('acoes').delete().in('id', ids);
+    if (error) aviso('Não foi possível excluir: ' + error.message, true); else aviso(rotina ? 'Rotina excluída.' : 'Etapa excluída.');
+    await recarregar();
+  }
+
+  let etapaEmEdicao = null;   // { metaId, id }
+  function abrirDialogoEtapa(metaId, id) {
+    const etapa = id ? acaoPorId(id) : null;
+    etapaEmEdicao = { metaId, id };
+    $('#titulo-dialogo-etapa').textContent = id ? 'Editar etapa' : 'Nova etapa';
+    $('#etapa-titulo').value = etapa?.titulo ?? '';
+    $('#etapa-prazo').value = etapa?.prazo ?? '';
+    mostrarErroDialogo('#erro-etapa');
+    $('#dialogo-etapa').showModal();
+  }
+  $('#salvar-etapa').addEventListener('click', async (e) => {
+    const dados = { titulo: $('#etapa-titulo').value.trim(), prazo: $('#etapa-prazo').value || null };
+    if (!dados.titulo) return mostrarErroDialogo('#erro-etapa', 'Escreva o título da etapa.');
+    const { metaId, id } = etapaEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error } = id ? await supabase.from('acoes').update(dados).eq('id', id)
+      : await supabase.from('acoes').insert({ ...dados, meta_id: metaId, tipo: 'etapa', posicao: proximaPosicao(etapasDa(metaId)) });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-etapa', 'Não foi possível salvar: ' + error.message);
+    $('#dialogo-etapa').close();
+    await recarregar();
+    aviso(id ? 'Etapa salva!' : 'Etapa criada!');
+  });
+
+  async function alternarEtapa(etapaId, dia) {
+    const etapa = acaoPorId(etapaId);
+    if (!etapa) return;
+    const antes = etapa.concluida_em;
+    const depois = antes ? null : dia;
+    await gravarOtimista({
+      chave: `etapa|${etapaId}`,
+      aplicar: () => { etapa.concluida_em = depois; },
+      desfazer: () => { etapa.concluida_em = antes; },
+      gravar: () => supabase.from('acoes').update({ concluida_em: depois }).eq('id', etapaId),
+    });
+  }
+
   // ---------- cadastro ----------
   let cadastro = null;   // { metaId, passo, parte } enquanto os passos estão abertos
   // Cada passo tem uma ou mais partes (telas). O passo 1 é o diálogo da meta.
-  const PASSOS = {
+  const PASSOS = {   // cada passo: partes, titulo(parte), dica, desenhar(container, metaId, parte)
     2: { partes: TEMAS.length, titulo: (parte) => `Nova identidade: ${TEMAS[parte].toLowerCase()}`,
       dica: 'Pense na sua versão que já alcançou esta meta. Responda o que vier; dá para completar depois.',
       desenhar: (container, metaId, parte) => desenharPerguntas(container, metaId, TEMAS[parte]) },
+    3: { partes: 1, titulo: () => 'Plano de ação',
+      dica: 'O que depende de você? Rotinas se repetem toda semana; etapas são feitas uma vez.', desenhar: desenharPlano },
   };
 
   async function iniciarCadastro(metaId) {
