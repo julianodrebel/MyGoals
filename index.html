@@ -218,8 +218,19 @@
   .dia { min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--borda); background: transparent; font-weight: 700; }
   .dia[aria-pressed="true"] { border-color: var(--destaque); background: var(--destaque-fundo); color: var(--destaque); }
 
+  /* ---------- afirmações e check-in ---------- */
+  .linha-afirmacao .nome { font-weight: 400; }
+  .nova-afirmacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .checkin { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .checkin ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .checkin li { overflow-wrap: anywhere; }
+  .checkin.feito { min-height: 52px; padding: 10px 16px; flex-direction: row; align-items: center; justify-content: space-between;
+                   color: var(--ok); background: var(--ok-fundo); border-color: transparent; font-weight: 600; }
+  .checkin.feito span { display: inline-flex; align-items: center; gap: 8px; }
+
   /* ---------- nova identidade ---------- */
-  .perguntas { display: flex; flex-direction: column; gap: 14px; }
+  .grupo-titulo span { text-align: right; }
+  .perguntas { display: flex; flex-direction: column; gap: 8px; }
   .perguntas .campo { margin: 0; }
   .perguntas label { font-size: 15px; color: var(--texto); }
   .perguntas textarea { min-height: 76px; }
@@ -448,6 +459,21 @@
         <div class="dialogo-acoes">
           <button class="botao" type="button" data-fechar>Cancelar</button>
           <button id="salvar-etapa" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-afirmacao" class="dialogo cartao" aria-labelledby="titulo-dialogo-afirmacao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-afirmacao">Editar afirmação</h2>
+        <div class="campo">
+          <label for="afirmacao-texto">Afirmação</label>
+          <textarea id="afirmacao-texto" rows="3"></textarea>
+        </div>
+        <p id="erro-afirmacao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-afirmacao" class="botao primario" type="submit">Salvar</button>
         </div>
       </form>
     </dialog>
@@ -1233,6 +1259,7 @@
     $('#hoje-corpo').innerHTML = `
       ${diasAtras ? `<div class="outro-dia"><span>Marcando ${fmtDiaCurto(dia)}</span><button class="botao" type="button" data-voltar-hoje>Voltar para hoje</button></div>` : ''}
       ${htmlMetaPrincipal(meta)}${htmlDecisoes(meta)}
+      ${diasAtras ? '' : htmlCheckin(meta)}
       <div id="acoes-principal" class="bloco-acoes"></div>
       ${htmlOutrasMetas(dia)}`;
     desenharAcoesDoDia($('#acoes-principal'), meta.id, dia);
@@ -1468,7 +1495,10 @@
 
   desenharSegmento.identidade = async (container, metaId) => {
     const montar = () => {
-      container.innerHTML = '<p class="dica">Pense na sua versão que já alcançou esta meta.</p><div data-perguntas></div>';
+      container.innerHTML = `<div data-afirmacoes></div>
+        <div class="grupo-titulo"><h2 class="sobretitulo">Nova identidade</h2></div>
+        <p class="dica">Pense na sua versão que já alcançou esta meta.</p><div data-perguntas></div>`;
+      desenharAfirmacoes(container.querySelector('[data-afirmacoes]'), metaId);
       desenharPerguntas(container.querySelector('[data-perguntas]'), metaId);
     };
     if (respostas.has(metaId)) montar(); else container.innerHTML = '<p class="dica">Carregando…</p>';
@@ -1488,6 +1518,12 @@
 
   const botaoEtapa = (etapa, dia, desligado = false) => `<button class="marcar redondo" type="button" data-marcar-etapa="${etapa.id}" data-dia="${dia}" data-foco="e-${etapa.id}"
     aria-pressed="${Boolean(etapa.concluida_em)}" aria-label="${esc(etapa.titulo)}"${desligado ? ' disabled' : ''}>${ICONE.check}</button>`;
+
+  let planoAberto = null;   // meta com a seção "Encerradas" aberta
+  document.addEventListener('toggle', (e) => {
+    const metaId = e.target.closest('[data-meta-plano]')?.dataset.metaPlano;
+    if (metaId && e.target.isConnected) planoAberto = e.target.open ? metaId : null;
+  }, true);
 
   function desenharPlano(container, metaId) {
     const meta = metaPorId(metaId);
@@ -1518,13 +1554,12 @@
         ${leitura ? '' : menuDaAcao(e, i, etapas.length)}</li>`;
     };
     const lista = (linhas, vazio) => linhas.length ? `<ul class="lista-acoes">${linhas.join('')}</ul>` : `<p class="dica lista-vazia">${vazio}</p>`;
-    const aberta = Boolean(container.querySelector('details[open]'));
 
     container.innerHTML = `
       <div class="grupo-titulo"><h2 class="sobretitulo">Rotinas</h2>${semana.total && !leitura ? `<span class="meta-info">Semana: ${semana.fez} de ${semana.total}</span>` : ''}</div>
       ${lista(vigentes.map(linhaRotina), 'O que você vai repetir toda semana.')}
       ${leitura ? '' : '<button class="botao largo" type="button" data-nova-rotina>Adicionar rotina</button>'}
-      ${encerradas.length ? `<details class="recolhida"${aberta ? ' open' : ''}><summary><span>Encerradas (${encerradas.length})</span>${ICONE.baixo}</summary>${lista(encerradas.map(linhaEncerrada))}</details>` : ''}
+      ${encerradas.length ? `<details class="recolhida"${planoAberto === metaId ? ' open' : ''}><summary><span>Encerradas (${encerradas.length})</span>${ICONE.baixo}</summary>${lista(encerradas.map(linhaEncerrada))}</details>` : ''}
       <div class="grupo-titulo"><h2 class="sobretitulo">Etapas</h2>${etapas.length ? `<span class="meta-info">${etapas.filter((e) => e.concluida_em).length} de ${etapas.length}</span>` : ''}</div>
       ${lista(etapas.map(linhaEtapa), 'O que precisa ser feito uma vez só.')}
       ${leitura ? '' : '<button class="botao largo" type="button" data-nova-etapa>Adicionar etapa</button>'}`;
@@ -1701,6 +1736,107 @@
     });
   }
 
+  // ---------- afirmações ----------
+  const afirmacaoPorId = (id) => [...afirmacoes.values()].flat().find((a) => a.id === id);
+
+  function desenharAfirmacoes(container, metaId) {
+    const lista = afirmacoes.get(metaId) ?? [];
+    const leitura = metaPorId(metaId).status !== 'ativa';
+    const item = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-afirmacao="${acao}" data-id="${id}">${texto}</button>`;
+    container.innerHTML = `
+      <div class="grupo-titulo"><h2 class="sobretitulo">Afirmações</h2>
+        <span class="meta-info">${plural(lista.length, 'afirmação', 'afirmações')}${lista.length < 10 ? '; sugestão de 10 a 15' : ''}</span></div>
+      ${lista.length ? `<ul class="lista-acoes">${lista.map((a, i) => `<li class="linha-acao linha-afirmacao cartao"><span class="texto"><span class="nome">${esc(a.texto)}</span></span>
+        ${leitura ? '' : htmlMenu('Opções da afirmação', item(a.id, 'editar', 'Editar') + (i ? item(a.id, 'subir', 'Mover para cima') : '')
+          + (i < lista.length - 1 ? item(a.id, 'descer', 'Mover para baixo') : '') + item(a.id, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul>` : ''}
+      ${leitura ? '' : `<form class="nova-afirmacao" data-form-afirmacao="${metaId}">
+        <input id="nova-afirmacao" type="text" autocomplete="off" placeholder="Eu cuido da minha saúde todos os dias" aria-label="Nova afirmação" data-foco="nova-afirmacao">
+        <button class="botao" type="submit">Adicionar</button></form>`}`;
+  }
+
+  // Devolve false só se a gravação falhar; campo vazio não é erro
+  async function adicionarAfirmacao(metaId) {
+    const campo = $('#nova-afirmacao');
+    const texto = campo?.value.trim();
+    if (!texto) return true;
+    if (campo.disabled) return false;   // já está sendo gravada
+    campo.disabled = true;
+    const { error } = await supabase.from('afirmacoes').insert({ meta_id: metaId, texto, posicao: proximaPosicao(afirmacoes.get(metaId) ?? []) });
+    campo.disabled = false;
+    campo.focus();
+    if (error) { aviso('Não foi possível salvar a afirmação: ' + error.message, true); return false; }
+    campo.value = '';
+    await recarregar();
+    return true;
+  }
+  document.addEventListener('submit', (e) => {
+    const metaId = e.target.dataset.formAfirmacao;
+    if (!metaId) return;
+    e.preventDefault();
+    adicionarAfirmacao(metaId);
+  });
+
+  let afirmacaoEmEdicao = null;
+  document.addEventListener('click', async (e) => {
+    const botao = e.target.closest('[data-acao-afirmacao]');
+    const afirmacao = botao && afirmacaoPorId(botao.dataset.id);
+    if (!afirmacao) return;
+    const fazer = botao.dataset.acaoAfirmacao;
+    if (fazer === 'subir' || fazer === 'descer') {
+      const ids = afirmacoes.get(afirmacao.meta_id).map((a) => a.id);
+      reordenar('afirmacoes', trocarDeLugar(ids, ids.indexOf(afirmacao.id), fazer === 'subir' ? -1 : 1).map((id) => [id]));
+    }
+    if (fazer === 'editar') {
+      afirmacaoEmEdicao = afirmacao.id;
+      $('#afirmacao-texto').value = afirmacao.texto;
+      mostrarErroDialogo('#erro-afirmacao');
+      $('#dialogo-afirmacao').showModal();
+    }
+    if (fazer === 'excluir' && await confirmar({ titulo: 'Excluir esta afirmação?', texto: afirmacao.texto, acao: 'Excluir', perigo: true })) {
+      const { error } = await supabase.from('afirmacoes').delete().eq('id', afirmacao.id);
+      if (error) aviso('Não foi possível excluir: ' + error.message, true);
+      await recarregar();
+    }
+  });
+  $('#salvar-afirmacao').addEventListener('click', async () => {
+    const texto = $('#afirmacao-texto').value.trim();
+    if (!texto) return mostrarErroDialogo('#erro-afirmacao', 'Escreva a afirmação.');
+    const { error } = await supabase.from('afirmacoes').update({ texto }).eq('id', afirmacaoEmEdicao);
+    if (error) return mostrarErroDialogo('#erro-afirmacao', 'Não foi possível salvar: ' + error.message);
+    $('#dialogo-afirmacao').close();
+    await recarregar();
+  });
+
+  function htmlCheckin(meta) {
+    const lista = afirmacoes.get(meta.id) ?? [];
+    const hoje = hojeDaMeta();
+    const dias = sequencia(checkins, hoje);
+    const seguidos = dias ? plural(dias, 'dia seguido', 'dias seguidos') : '';
+    if (checkins.has(hoje)) {
+      return `<section id="checkin" class="checkin cartao feito"><span>${ICONE.check}Relido hoje</span><span>${seguidos}</span></section>`;
+    }
+    if (!lista.length) {
+      return `<section id="checkin" class="convite cartao"><p><b>Escreva suas afirmações.</b> Reler todo dia mantém a meta por perto.</p>
+        <a class="botao" href="#meta/${meta.id}/identidade">Escrever afirmações</a></section>`;
+    }
+    return `<section id="checkin" class="checkin cartao">
+      <div class="topo-linha"><h2 class="sobretitulo">Minhas afirmações</h2><span class="meta-info">${seguidos}</span></div>
+      <ul>${lista.map((a) => `<li>${esc(a.texto)}</li>`).join('')}</ul>
+      <button class="botao largo" type="button" data-checkin>Reli hoje</button></section>`;
+  }
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-checkin]')) fazerCheckin(); });
+
+  async function fazerCheckin() {
+    const dia = hojeDaMeta();
+    const metaId = metaPrincipal().id;
+    await gravarOtimista({
+      chave: `checkin|${dia}`,
+      aplicar: () => checkins.add(dia),
+      desfazer: () => checkins.delete(dia),
+      gravar: () => supabase.from('checkins').upsert({ data: dia, meta_id: metaId }, { onConflict: 'user_id,data', ignoreDuplicates: true }),
+    });
+  }
+
   // ---------- cadastro ----------
   let cadastro = null;   // { metaId, passo, parte } enquanto os passos estão abertos
   // Cada passo tem uma ou mais partes (telas). O passo 1 é o diálogo da meta.
@@ -1710,7 +1846,19 @@
       desenhar: (container, metaId, parte) => desenharPerguntas(container, metaId, TEMAS[parte]) },
     3: { partes: 1, titulo: () => 'Plano de ação',
       dica: 'O que depende de você? Rotinas se repetem toda semana; etapas são feitas uma vez.', desenhar: desenharPlano },
+    4: { partes: 1, titulo: () => 'Afirmações',
+      dica: 'Frases curtas que resumem essa sua versão, para reler todo dia. Uma por vez.', desenhar: desenharPassoAfirmacoes },
   };
+
+  // As respostas do passo 2 ficam à vista para inspirar as afirmações
+  function desenharPassoAfirmacoes(container, metaId) {
+    const dadas = PERGUNTAS.filter((p) => respostas.get(metaId)?.[p.chave]?.trim());
+    const { aberta } = cadastro;
+    container.innerHTML = `<div data-afirmacoes></div>${dadas.length ? `<details class="recolhida"${aberta ? ' open' : ''}>
+      <summary><span>Suas respostas (${dadas.length})</span>${ICONE.baixo}</summary>
+      <div class="perguntas">${dadas.map((p) => `<div><span class="rotulo-campo">${p.texto}</span><p class="resposta-lida">${esc(respostas.get(metaId)[p.chave])}</p></div>`).join('')}</div></details>` : ''}`;
+    desenharAfirmacoes(container.querySelector('[data-afirmacoes]'), metaId);
+  }
 
   async function iniciarCadastro(metaId) {
     respostas.set(metaId, {});
@@ -1720,6 +1868,7 @@
 
   function desenharCadastro() {
     const { metaId, passo, parte } = cadastro;
+    cadastro.aberta = Boolean($('#aba-cadastro details[open]'));   // lido antes de redesenhar
     const tela = PASSOS[passo];
     $('#aba-cadastro').innerHTML = `
       <header class="cadastro-topo">
@@ -1730,14 +1879,14 @@
       <div id="cadastro-corpo"></div>
       <div class="cadastro-acoes">
         ${passo > 2 || parte ? '<button id="cadastro-voltar" class="botao" type="button">Voltar</button>' : ''}
-        <button id="cadastro-continuar" class="botao primario" type="button">Continuar</button>
+        <button id="cadastro-continuar" class="botao primario" type="button">${PASSOS[passo + 1] ? 'Continuar' : 'Concluir cadastro'}</button>
         <button id="cadastro-depois" class="botao depois" type="button">Continuar depois</button>
       </div>`;
     tela.desenhar($('#cadastro-corpo'), metaId, parte);
   }
 
   async function mudarPasso(sentido) {
-    if (!await podeSair() || !cadastro) return;
+    if (!await podeSair() || !cadastro || !await adicionarAfirmacao(cadastro.metaId)) return;
     let { passo, parte } = cadastro;
     parte += sentido;
     if (parte < 0) { passo--; parte = PASSOS[passo].partes - 1; }
@@ -1748,16 +1897,21 @@
     window.scrollTo(0, 0);
   }
 
-  function encerrarCadastro() {
+  // Ao terminar, a principal leva para Hoje; as outras, ou quem deixou para depois, para o detalhe
+  function encerrarCadastro(terminou = true) {
     const { metaId } = cadastro;
     cadastro = null;
-    trocarRota(`#meta/${metaId}/identidade`);
+    trocarRota(terminou && metaPorId(metaId)?.principal ? '#hoje' : `#meta/${metaId}/${terminou ? 'plano' : 'identidade'}`);
+  }
+
+  async function deixarParaDepois() {
+    if (await podeSair() && cadastro && await adicionarAfirmacao(cadastro.metaId) && cadastro) encerrarCadastro(false);
   }
 
   $('#aba-cadastro').addEventListener('click', (e) => {
     if (e.target.closest('#cadastro-continuar')) mudarPasso(1);
     if (e.target.closest('#cadastro-voltar')) mudarPasso(-1);
-    if (e.target.closest('#cadastro-depois')) podeSair().then((ok) => { if (ok && cadastro) encerrarCadastro(); });
+    if (e.target.closest('#cadastro-depois')) deixarParaDepois();
   });
 
   // ---------- autotestes ----------
