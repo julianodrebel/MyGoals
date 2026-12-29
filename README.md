@@ -6,7 +6,13 @@ Single `index.html` (HTML, CSS and an ES module), no build step. Backend is Supa
 
 ## Features
 
-<!-- features -->
+- **Today** (home page): always opens on the single main goal, with its number and days left, the daily check-in and today's actions. Other active goals are collapsed below it and can be tracked there too. Days up to one week back can be filled in. The day starts at 4 a.m. local time.
+- **Goals**: any number of goals, at most one main goal per user (enforced by the database). Goals can be paused, completed, reactivated or deleted. Optional deadline and optional number (unit, starting value and target, going up or down).
+- **New identity**: 15 fixed questions, per goal, about the person who already reached it. Answers are saved while typing.
+- **Action plan**: routines (fixed weekdays or N times a week) and one-off steps (optional due date). A new frequency starts on the next Monday, so past weeks keep their result.
+- **Affirmations and check-in**: a list per goal, reread once a day for the main goal, with a streak of days.
+- **Progress**: this week, consistency over closed weeks (paused days do not count), steps, time, measurements with a chart, and dated notes.
+- Sign in with e-mail/password or Google. There is no sign-up screen; accounts are created in the Supabase dashboard.
 
 ## Running locally
 
@@ -223,3 +229,7 @@ end $$;
 revoke execute on all functions in schema metas from public;
 grant execute on all functions in schema metas to authenticated;
 ```
+
+### Upgrading an existing database
+
+Nothing yet. Schema changes made after the first deploy go here, inside `begin; … commit;`.
