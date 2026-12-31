@@ -1,0 +1,2406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0F11">
+<meta name="color-scheme" content="dark">
+<title>Minhas Metas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E0F11; --superficie: #17191C; --superficie-2: #202328; --nav: #141619;
+    --lateral: #111316; --lateral-borda: #1E2125;
+    --borda: #2A2E34; --borda-suave: #22252A; --borda-forte: #3A3F47;
+    --texto: #F2F3F5; --texto-2: #C9CDD3; --suave: #9BA1AA; --apagado: #6B717A;
+    --destaque: #FF6A3D; --destaque-hover: #FF7D55; --destaque-tinta: #1B0D06; --destaque-fundo: #2A1A13;
+    --ok: #4CC38A; --ok-fundo: rgba(76, 195, 138, .1); --desce: #FF8A63; --erro: #E5484D;
+    --veu: rgba(0, 0, 0, .6);
+    --fonte: Barlow, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --fonte-titulo: "Barlow Condensed", "Arial Narrow", Barlow, system-ui, sans-serif;
+    --raio: 16px; --raio-p: 12px;
+    --altura-nav: 72px;
+    --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--texto); font: 16px/1.45 var(--fonte);
+         -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, h4, p { margin: 0; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--texto); }
+  :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  svg { flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num-fonte { font-family: var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+
+  /* ---------- campos e botões ---------- */
+  label, .rotulo-campo { display: block; font-size: .8125rem; font-weight: 600; color: var(--suave); margin-bottom: 6px; }
+  input, select, textarea { width: 100%; min-height: 48px; padding: 0 14px; border-radius: var(--raio-p);
+         border: 1px solid var(--borda); background: var(--superficie-2); color: var(--texto); font-size: 16px; }
+  input::placeholder, textarea::placeholder { color: var(--apagado); }
+  textarea { padding: 12px 14px; resize: vertical; line-height: 1.45; }
+  .campo { margin-bottom: 14px; }
+  .campos-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+           padding: 0 18px; border-radius: 14px; border: 1px solid var(--borda); background: transparent;
+           color: var(--texto); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .primario { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-tinta);
+              font-family: var(--fonte-titulo); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .primario:hover { background: var(--destaque-hover); }
+  .grande { width: 100%; min-height: 56px; border-radius: var(--raio); font-size: 22px; }
+  .botao.largo { width: 100%; min-height: 56px; border-radius: var(--raio); }
+  .botao.perigo { color: var(--erro); border-color: var(--erro); }
+  .icone { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px; border: 0;
+           background: transparent; color: var(--suave); display: inline-grid; place-items: center; }
+  .icone:hover { color: var(--texto); background: var(--superficie-2); }
+  .icone:disabled { opacity: .35; cursor: default; }
+
+  .sobretitulo { font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; }
+  .vazio { color: var(--suave); text-align: center; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .dica { font-size: 14px; color: var(--suave); }
+  .grupo-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 24px 4px 10px; }
+  .grupo-titulo span { font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  .busca { position: relative; margin: 0; }
+  .busca svg { position: absolute; left: 14px; top: 15px; color: var(--suave); pointer-events: none; }
+  .busca input { padding-left: 42px; }
+
+  .resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+  .stat { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-radius: var(--raio);
+          background: var(--superficie); border: 1px solid var(--borda); min-width: 0; }
+  .stat span { font-size: 13px; color: var(--suave); }
+  .stat b { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.05;
+            font-variant-numeric: tabular-nums; }
+
+  .selo { flex: none; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--borda-forte); color: var(--texto-2);
+          font-family: var(--fonte-titulo); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .selo.feita { border-color: var(--ok); color: var(--ok); background: var(--ok-fundo); }
+
+  /* ---------- login ---------- */
+  .login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+  .login-caixa { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca-icone { width: 44px; height: 44px; border-radius: 12px; background: var(--destaque); color: var(--destaque-tinta);
+                 display: grid; place-items: center; }
+  .marca-nome { font-family: var(--fonte-titulo); font-size: 32px; font-weight: 700; line-height: 1; }
+  .login form { padding: 20px; }
+  .login h2 { font-family: var(--fonte-titulo); font-size: 26px; margin-bottom: 16px; }
+  .ou { display: flex; align-items: center; gap: 12px; color: var(--suave); font-size: .875rem; margin: 18px 0; }
+  .ou::before, .ou::after { content: ""; flex: 1; border-top: 1px solid var(--borda); }
+  #entrar-google { width: 100%; }
+
+  /* ---------- estrutura do app ---------- */
+  .conteudo { max-width: 640px; margin: 0 auto;
+              padding: 0 16px calc(var(--altura-nav) + var(--seguro-baixo) + 24px); }
+  .pagina-topo { display: flex; flex-direction: column; gap: 14px; padding: 24px 0 16px; }
+  .pagina-topo h1, .titulo-pagina { font-family: var(--fonte-titulo); font-size: 34px; font-weight: 700; line-height: 1; }
+  .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr)); height: calc(var(--altura-nav) + var(--seguro-baixo));
+            padding-bottom: var(--seguro-baixo); background: var(--nav); border-top: 1px solid var(--borda-suave); }
+  .tabbar .marca { display: none; }
+  .nav-botao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+               background: transparent; border: 0; color: var(--suave); font-size: 12px; font-weight: 600; padding: 0; }
+  .nav-botao .pilula { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 15px; }
+  .nav-botao[aria-current="page"] { color: var(--destaque); font-weight: 700; }
+  .nav-botao[aria-current="page"] .pilula { background: var(--destaque-fundo); }
+
+  .conta, .menu-ancora { position: relative; flex: none; }
+  .avatar { width: 44px; height: 44px; border-radius: 22px; background: var(--superficie-2); border: 1px solid var(--borda);
+            font-weight: 700; font-size: 15px; }
+  .menu-conta { position: absolute; right: 0; top: 52px; z-index: 30; width: 240px; padding: 12px;
+                display: flex; flex-direction: column; gap: 10px; background: var(--superficie-2); border: 1px solid var(--borda);
+                border-radius: var(--raio); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  .menu-conta.para-cima { top: auto; bottom: 52px; }
+  .menu-conta small { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- diálogos ---------- */
+  .dialogo { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 20px; color: var(--texto); }
+  .dialogo::backdrop { background: var(--veu); }
+  .dialogo form { display: flex; flex-direction: column; gap: 12px; }
+  .dialogo .campo { margin-bottom: 0; }
+  .dialogo h2 { font-family: var(--fonte-titulo); font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .dialogo textarea { min-height: 96px; }
+  .erro-dialogo { color: var(--erro); font-size: 14px; }
+  .aviso-dialogo { color: var(--desce); font-size: 14px; }
+  .dialogo-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+  .dialogo-acoes .esquerda { margin-right: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .campos-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+  .grupo-campos { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .grupo-campos legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+  .atalhos { display: flex; gap: 8px; }
+  .caixa { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-size: 16px; color: var(--texto); cursor: pointer; }
+  .caixa input { width: 24px; height: 24px; min-height: 24px; margin: 0; padding: 0; accent-color: var(--destaque); }
+
+  /* ---------- metas (lista) ---------- */
+  .lista-metas { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .linha-meta { display: flex; align-items: flex-start; padding: 0 4px 0 0; }
+  .abrir-meta { flex: 1; min-width: 0; min-height: 64px; padding: 14px 4px 14px 16px; display: flex; flex-direction: column; gap: 6px;
+                background: transparent; border: 0; text-align: left; border-radius: 20px; }
+  .abrir-meta .nome { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+  .linha-meta .menu-ancora { margin-top: 8px; }
+  .meta-info { font-size: 14px; color: var(--suave); }
+  .selo-principal { align-self: flex-start; padding: 3px 10px; border-radius: 11px; background: var(--destaque-fundo); color: var(--destaque);
+                    font-size: 13px; font-weight: 700; }
+  .barra { height: 8px; border-radius: 4px; background: var(--superficie-2); overflow: hidden; }
+  .barra span { display: block; height: 100%; border-radius: 4px; background: var(--destaque); }
+  .barra.completa span { background: var(--ok); }
+  .recolhida { margin-top: 16px; }
+  .recolhida summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                       padding: 0 4px; list-style: none; color: var(--suave); font-weight: 600; }
+  .recolhida summary::-webkit-details-marker { display: none; }
+  .recolhida summary svg { transition: transform .2s; }
+  .recolhida[open] summary svg { transform: rotate(180deg); }
+
+  /* ---------- hoje ---------- */
+  .seletor-dia { display: flex; align-items: center; border: 1px solid var(--borda); border-radius: 23px; background: var(--superficie); }
+  .seletor-dia span { font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; white-space: nowrap; min-width: 84px; text-align: center; }
+  .meta-principal { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; text-decoration: none; color: var(--texto);
+                    background: var(--destaque-fundo); border: 2px solid var(--destaque); }
+  .meta-principal .sobretitulo { color: var(--destaque); }
+  .meta-principal h2 { font-family: var(--fonte-titulo); font-size: 34px; font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+  .meta-principal .rodape { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 15px; color: var(--texto-2); }
+  .meta-principal .rodape b { font-family: var(--fonte-titulo); font-size: 18px; color: var(--texto); font-variant-numeric: tabular-nums; }
+  .convite { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .convite .botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .convite.atraso p { color: var(--desce); font-weight: 600; }
+  .vazio-hoje { padding: 24px 0; display: flex; flex-direction: column; gap: 16px; }
+  .vazio-hoje h2 { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .escolha { display: flex; flex-direction: column; gap: 8px; }
+  .escolha .botao { justify-content: flex-start; min-height: 56px; padding: 10px 18px; text-align: left; overflow-wrap: anywhere; }
+  .outro-dia { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--desce); font-size: 15px; }
+
+  .bloco-acoes { margin-top: 20px; }
+  .bloco-acoes .grupo-titulo { margin-top: 0; }
+  .meta-info.cumprida { color: var(--ok); font-weight: 600; }
+  .outras-metas { margin-top: 24px; border-top: 1px solid var(--borda-suave); padding-top: 8px; }
+  .outra-meta { margin-top: 12px; }
+  .outra-meta h3 { margin: 0 4px 8px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .outra-meta h3 a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+
+  /* ---------- detalhe da meta ---------- */
+  .topo-meta { display: flex; align-items: flex-start; gap: 4px; padding: 16px 0 12px; }
+  .topo-meta .voltar { margin-left: -12px; text-decoration: none; }
+  .topo-meta .titulo { flex: 1; min-width: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .topo-meta h1 { font-family: var(--fonte-titulo); font-size: 28px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+  .topo-meta .motivo { color: var(--texto-2); white-space: pre-line; overflow-wrap: anywhere; }
+  .segmentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px;
+               border-radius: 16px; background: var(--superficie); border: 1px solid var(--borda); }
+  .segmentos a { display: grid; place-items: center; min-height: 44px; border-radius: 12px; color: var(--suave); font-weight: 600; text-decoration: none; }
+  .segmentos a[aria-current] { background: var(--superficie-2); color: var(--texto); }
+
+  /* ---------- plano de ação ---------- */
+  .lista-acoes { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lista-vazia { margin: 0 4px 14px; }
+  .linha-acao { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 6px 8px 16px; }
+  .linha-acao .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .linha-acao .nome { font-weight: 600; overflow-wrap: anywhere; }
+  .linha-acao .meta-info.atrasada { color: var(--erro); font-weight: 600; }
+  .linha-acao.feita .nome { color: var(--suave); }
+  .marcar { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--borda-forte); background: transparent;
+            color: transparent; display: grid; place-items: center; padding: 0; }
+  .marcar.redondo { border-radius: 22px; }
+  .marcar[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .marcar:disabled { opacity: .5; cursor: default; }
+  .escolha-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .escolha-modo .botao { padding: 0 8px; }
+  .escolha-modo [aria-pressed="true"] { border-color: var(--destaque); background: var(--destaque-fundo); }
+  .dias-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .dia { min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--borda); background: transparent; font-weight: 700; }
+  .dia[aria-pressed="true"] { border-color: var(--destaque); background: var(--destaque-fundo); color: var(--destaque); }
+
+  /* ---------- afirmações e check-in ---------- */
+  .linha-afirmacao .nome { font-weight: 400; }
+  .nova-afirmacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .checkin { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .checkin ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .checkin li { overflow-wrap: anywhere; }
+  .checkin.feito { min-height: 52px; padding: 10px 16px; flex-direction: row; align-items: center; justify-content: space-between;
+                   color: var(--ok); background: var(--ok-fundo); border-color: transparent; font-weight: 600; }
+  .checkin.feito span { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* ---------- nova identidade ---------- */
+  .grupo-titulo span { text-align: right; }
+  .perguntas { display: flex; flex-direction: column; gap: 8px; }
+  .perguntas .campo { margin: 0; }
+  .perguntas label { font-size: 15px; color: var(--texto); }
+  .perguntas textarea { min-height: 76px; }
+  .estado-salvo { display: flex; align-items: center; gap: 10px; min-height: 22px; margin-top: 4px; font-size: 13px; color: var(--ok); }
+  .estado-salvo.falhou { color: var(--desce); }
+  .estado-salvo button { min-height: 44px; padding: 0 12px; }
+  .resposta-lida { white-space: pre-line; overflow-wrap: anywhere; color: var(--texto-2); }
+
+  /* ---------- progresso ---------- */
+  .stat small { font-size: 13px; color: var(--suave); }
+  .bloco-numero { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .bloco-numero .valor { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .caixa-grafico { padding: 14px 16px; }
+  .caixa-grafico h3 { font-size: 14px; font-weight: 600; color: var(--texto-2); margin-bottom: 8px; }
+  .grafico { display: block; width: 100%; max-width: 480px; height: auto; }
+  .grafico text { font-family: var(--fonte-titulo); font-size: 12px; fill: var(--suave); font-variant-numeric: tabular-nums; }
+  .grafico .valor-grafico { fill: var(--texto); font-weight: 700; font-size: 13px; }
+  .grafico .fundo-barra { fill: var(--superficie-2); }
+  .grafico .barra-feita { fill: var(--ok); }
+  .grafico .linha { fill: none; stroke: var(--ok); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .grafico .ponto { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
+  .grafico .alvo { stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .grafico .area-toque { fill: transparent; }
+  .notas { margin-top: 10px; }
+  .anotacao { align-items: flex-start; }
+  .anotacao .nota-texto { white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* ---------- cadastro ---------- */
+  .cadastro-topo { display: flex; flex-direction: column; gap: 6px; padding: 24px 0 16px; }
+  .cadastro-topo h1 { font-family: var(--fonte-titulo); font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .cadastro-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .cadastro-acoes .primario { flex: 1; min-height: 56px; }
+  .cadastro-acoes .depois { flex-basis: 100%; border-color: transparent; color: var(--suave); }
+
+  #aviso { position: fixed; left: 50%; bottom: calc(var(--altura-nav) + var(--seguro-baixo) + 16px); z-index: 40;
+           transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+           background: var(--ok); color: var(--bg); font-weight: 600; padding: 12px 18px; border-radius: 12px;
+           transition: transform .25s, opacity .25s; max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #aviso.visivel { transform: translate(-50%, 0); opacity: 1; }
+  #aviso.erro { background: var(--erro); color: var(--texto); }
+
+  /* ---------- desktop / tablet ---------- */
+  @media (min-width: 960px) {
+    #tela-app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    #tela-app[hidden] { display: none !important; }
+    .tabbar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px;
+              padding: 24px 16px; background: var(--lateral); border-top: 0; border-right: 1px solid var(--lateral-borda); }
+    .tabbar .marca { display: flex; padding: 0 8px; margin-bottom: 24px; }
+    .tabbar .marca-icone { width: 36px; height: 36px; border-radius: 10px; }
+    .tabbar .marca-nome { font-size: 24px; }
+    .nav-botao { flex-direction: row; justify-content: flex-start; gap: 12px;
+                 height: 44px; padding: 0 12px; border-radius: var(--raio-p); font-size: 15px; color: var(--texto-2); }
+    .nav-botao .pilula { width: auto; height: auto; background: none !important; }
+    .nav-botao:hover { background: var(--superficie); }
+    .nav-botao[aria-current="page"] { background: var(--destaque-fundo); }
+    .conteudo { max-width: 1120px; padding: 12px 40px 48px; margin: 0; width: 100%; }
+    .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hoje-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+    .hoje-colunas .bloco-acoes { margin-top: 0; }
+    .hoje-colunas .bloco-acoes .convite { margin-top: 0; }
+    #aba-hoje .topo-linha { justify-content: flex-start; }
+    #aba-hoje .conta { margin-left: auto; }
+    .vazio-hoje { max-width: 560px; }
+    #aba-metas, #aba-meta, #aba-cadastro { max-width: 760px; }
+    #aviso { bottom: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- ============ LOGIN ============ -->
+  <section id="tela-login" class="login" hidden>
+    <div class="login-caixa">
+      <div class="marca">
+        <span class="marca-icone"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="marca-nome">Minhas Metas</span>
+      </div>
+      <form id="form-login" class="cartao">
+        <h2>Entrar</h2>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" minlength="6" autocomplete="current-password" required>
+        </div>
+        <button class="botao primario grande" type="submit">Entrar</button>
+        <div class="ou">ou</div>
+        <button id="entrar-google" class="botao" type="button">Entrar com Google</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="tela-app" hidden>
+    <nav class="tabbar" aria-label="Principal">
+      <div class="marca">
+        <span class="marca-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="marca-nome">Minhas Metas</span>
+      </div>
+      <button class="nav-botao" data-aba="hoje" type="button">
+        <span class="pilula"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Hoje</button>
+      <button class="nav-botao" data-aba="metas" type="button">
+        <span class="pilula"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Metas</button>
+    </nav>
+
+    <div class="conteudo">
+      <!-- Hoje -->
+      <section id="aba-hoje" class="aba">
+        <header class="pagina-topo">
+          <div class="topo-linha">
+            <h1>Hoje</h1>
+            <div id="seletor-dia" class="seletor-dia" hidden>
+              <button id="dia-antes" class="icone" type="button" aria-label="Dia anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <span id="dia-texto" aria-live="polite"></span>
+              <button id="dia-depois" class="icone" type="button" aria-label="Dia seguinte"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="conta">
+              <button id="avatar" class="avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Conta"></button>
+              <div id="menu-conta" class="menu-conta" hidden>
+                <small id="usuario"></small>
+                <button id="sair" class="botao" type="button">Sair</button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div id="hoje-corpo"></div>
+      </section>
+
+      <!-- Metas -->
+      <section id="aba-metas" class="aba" hidden>
+        <header class="pagina-topo">
+          <div class="topo-linha">
+            <h1>Metas</h1>
+            <button id="nova-meta" class="botao primario" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova meta</button>
+          </div>
+        </header>
+        <div id="lista-metas"></div>
+      </section>
+
+      <!-- Detalhe da meta -->
+      <section id="aba-meta" class="aba" hidden></section>
+
+      <!-- Cadastro em passos (depois de criar a meta) -->
+      <section id="aba-cadastro" class="aba" hidden></section>
+    </div>
+
+    <dialog id="dialogo-meta" class="dialogo cartao" aria-labelledby="titulo-dialogo-meta">
+      <form novalidate>
+        <h2 id="titulo-dialogo-meta">Nova meta</h2>
+        <div class="campo">
+          <label for="meta-titulo">Qual é a meta?</label>
+          <input id="meta-titulo" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meta-motivo">Por que eu quero e mereço isso (opcional)</label>
+          <textarea id="meta-motivo" rows="3"></textarea>
+        </div>
+        <div class="campos-2">
+          <div class="campo">
+            <label for="meta-inicio">Início</label>
+            <input id="meta-inicio" type="date">
+          </div>
+          <div class="campo">
+            <label for="meta-prazo">Prazo (opcional)</label>
+            <input id="meta-prazo" type="date">
+          </div>
+        </div>
+        <div class="atalhos">
+          <button class="botao" type="button" data-meses="6">6 meses</button>
+          <button class="botao" type="button" data-meses="12">12 meses</button>
+        </div>
+        <fieldset class="grupo-campos">
+          <legend>Número da meta (opcional)</legend>
+          <div class="campos-3">
+            <div class="campo">
+              <label for="meta-unidade">Unidade</label>
+              <input id="meta-unidade" type="text" maxlength="20" placeholder="kg" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="meta-inicial">Valor inicial</label>
+              <input id="meta-inicial" type="text" inputmode="decimal" placeholder="90" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="meta-alvo">Alvo</label>
+              <input id="meta-alvo" type="text" inputmode="decimal" placeholder="80" autocomplete="off">
+            </div>
+          </div>
+        </fieldset>
+        <label id="caixa-principal" class="caixa"><input id="meta-principal" type="checkbox"> Tornar principal</label>
+        <p id="erro-meta" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-meta" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-rotina" class="dialogo cartao" aria-labelledby="titulo-dialogo-rotina">
+      <form novalidate>
+        <h2 id="titulo-dialogo-rotina">Nova rotina</h2>
+        <div class="campo">
+          <label for="rotina-titulo">O que você vai fazer?</label>
+          <input id="rotina-titulo" type="text" maxlength="200" placeholder="Treinar" autocomplete="off">
+        </div>
+        <div class="campo">
+          <span class="rotulo-campo">Com que frequência?</span>
+          <div class="escolha-modo">
+            <button type="button" class="botao" data-modo="vezes" aria-pressed="true">Vezes por semana</button>
+            <button type="button" class="botao" data-modo="dias" aria-pressed="false">Dias fixos</button>
+          </div>
+        </div>
+        <div id="modo-vezes" class="campo">
+          <label for="rotina-vezes">Quantas vezes</label>
+          <select id="rotina-vezes"><option value="1">1 vez por semana</option><option value="2">2 vezes por semana</option><option value="3">3 vezes por semana</option><option value="4">4 vezes por semana</option><option value="5">5 vezes por semana</option><option value="6">6 vezes por semana</option><option value="7">7 vezes por semana</option></select>
+        </div>
+        <div id="modo-dias" class="campo" hidden>
+          <span class="rotulo-campo">Quais dias</span>
+          <div class="dias-semana">
+            <button type="button" class="dia" data-dia-semana="1" aria-pressed="false" aria-label="segunda">S</button>
+            <button type="button" class="dia" data-dia-semana="2" aria-pressed="false" aria-label="terça">T</button>
+            <button type="button" class="dia" data-dia-semana="3" aria-pressed="false" aria-label="quarta">Q</button>
+            <button type="button" class="dia" data-dia-semana="4" aria-pressed="false" aria-label="quinta">Q</button>
+            <button type="button" class="dia" data-dia-semana="5" aria-pressed="false" aria-label="sexta">S</button>
+            <button type="button" class="dia" data-dia-semana="6" aria-pressed="false" aria-label="sábado">S</button>
+            <button type="button" class="dia" data-dia-semana="7" aria-pressed="false" aria-label="domingo">D</button>
+          </div>
+        </div>
+        <p id="dica-rotina" class="dica" hidden>Uma nova frequência vale a partir da próxima segunda-feira, para não mudar as semanas que passaram.</p>
+        <p id="erro-rotina" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-rotina" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-etapa" class="dialogo cartao" aria-labelledby="titulo-dialogo-etapa">
+      <form novalidate>
+        <h2 id="titulo-dialogo-etapa">Nova etapa</h2>
+        <div class="campo">
+          <label for="etapa-titulo">O que precisa ser feito?</label>
+          <input id="etapa-titulo" type="text" maxlength="200" placeholder="Marcar nutricionista" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="etapa-prazo">Prazo (opcional)</label>
+          <input id="etapa-prazo" type="date">
+        </div>
+        <p id="erro-etapa" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-etapa" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-afirmacao" class="dialogo cartao" aria-labelledby="titulo-dialogo-afirmacao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-afirmacao">Editar afirmação</h2>
+        <div class="campo">
+          <label for="afirmacao-texto">Afirmação</label>
+          <textarea id="afirmacao-texto" rows="3"></textarea>
+        </div>
+        <p id="erro-afirmacao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-afirmacao" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-medicao" class="dialogo cartao" aria-labelledby="titulo-dialogo-medicao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-medicao">Registrar medição</h2>
+        <div class="campos-2">
+          <div class="campo">
+            <label id="rotulo-medicao" for="medicao-valor">Valor</label>
+            <input id="medicao-valor" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="medicao-data">Data</label>
+            <input id="medicao-data" type="date">
+          </div>
+        </div>
+        <p id="erro-medicao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-medicao" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-anotacao" class="dialogo cartao" aria-labelledby="titulo-dialogo-anotacao">
+      <form novalidate>
+        <h2 id="titulo-dialogo-anotacao">Escrever anotação</h2>
+        <div class="campo">
+          <label for="anotacao-texto">Como a meta está andando?</label>
+          <textarea id="anotacao-texto" rows="5"></textarea>
+        </div>
+        <div class="campo">
+          <label for="anotacao-data">Data</label>
+          <input id="anotacao-data" type="date">
+        </div>
+        <p id="erro-anotacao" class="erro-dialogo" role="alert" hidden></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="salvar-anotacao" class="botao primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-confirmar" class="dialogo cartao" aria-labelledby="confirmar-titulo">
+      <form>
+        <h2 id="confirmar-titulo"></h2>
+        <p id="confirmar-texto"></p>
+        <div class="dialogo-acoes">
+          <button class="botao" type="button" data-fechar>Cancelar</button>
+          <button id="confirmar-sim" class="botao" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+</main>
+
+<div id="aviso" role="status"></div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  // ================================================================
+  //  CONFIGURAÇÃO — mesmo projeto Supabase dos outros apps, schema "metas"
+  // ================================================================
+  const SUPABASE_URL = 'https://aqymnknfwjiyhqzwyuas.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Io1jQve-Tf8JA0BTiyxOwg_j2C1McYY';   // chave "publishable" (pública por design)
+  const SCHEMA = 'metas';
+  // ================================================================
+
+  const $ = (seletor) => document.querySelector(seletor);
+  const $$ = (seletor) => document.querySelectorAll(seletor);
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { db: { schema: SCHEMA } });
+
+  // ---------- utilidades ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function isoLocal(d) {
+    const c = new Date(d);
+    c.setMinutes(c.getMinutes() - c.getTimezoneOffset());
+    return c.toISOString().slice(0, 10);
+  }
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+  // Dia do app: vai da hora de virada (4h) até a mesma hora do dia seguinte, no fuso do aparelho
+  function inicioDoDia(agora, horaVirada = 4) {
+    const d = new Date(agora);
+    d.setHours(horaVirada, 0, 0, 0);
+    if (new Date(agora) < d) d.setDate(d.getDate() - 1);
+    return d;
+  }
+
+  // O PostgREST devolve no máximo 1000 linhas por vez: busca em páginas
+  async function buscarTudo(montarConsulta) {
+    const tamanho = 1000;
+    let todas = [];
+    for (let de = 0; ; de += tamanho) {
+      const { data, error } = await montarConsulta().range(de, de + tamanho - 1);
+      if (error) return { data: null, error };
+      todas = todas.concat(data);
+      if (data.length < tamanho) return { data: todas, error: null };
+    }
+  }
+
+  const svg = (d, extra = '') =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+  const ICONE = {
+    voltar: svg('<path d="M15 6l-6 6 6 6"/>', 'stroke-width="2.4"'),
+    baixo: svg('<path d="M6 9l6 6 6-6"/>', 'stroke-width="2.2"'),
+    mais: svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 'stroke-width="2.6"'),
+    check: svg('<path d="M5 12l5 5 9-10"/>', 'stroke-width="2.8"'),
+  };
+
+  // Mensagem para a pessoa, no lugar do texto técnico do banco ou do navegador
+  const NAO_EXISTE = 'este item não existe mais. Ele pode ter sido excluído em outro aparelho.';
+  function motivo(error) {
+    if (error.code === '23503' || error.code === 'PGRST116') return NAO_EXISTE;
+    if (/Failed to fetch|NetworkError|Load failed/.test(error.message)) return 'sem conexão com a internet.';
+    return error.message;
+  }
+
+  let timerAviso;
+  function aviso(msg, erro = false) {
+    const t = $('#aviso');
+    t.textContent = msg;
+    t.className = erro ? 'erro visivel' : 'visivel';
+    clearTimeout(timerAviso);
+    timerAviso = setTimeout(() => { t.className = ''; }, 3500);
+  }
+
+  function mostrarErroDialogo(id, msg) {
+    const p = $(id);
+    p.textContent = msg ?? '';
+    p.hidden = !msg;
+  }
+  const dialogoAberto = () => Boolean(document.querySelector('dialog[open]'));
+
+  // Diálogos: Enter num campo aciona a ação primária (o botão submit, que tem o próprio click);
+  // o submit em si é cancelado para o diálogo não fechar sozinho. "Cancelar" só fecha.
+  $$('.dialogo form').forEach((form) => form.addEventListener('submit', (e) => e.preventDefault()));
+  $$('[data-fechar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // Pergunta antes de uma ação importante; Cancelar, Esc e tocar fora respondem "não"
+  function confirmar({ titulo, texto, acao, perigo = false }) {
+    const d = $('#dialogo-confirmar');
+    $('#confirmar-titulo').textContent = titulo;
+    $('#confirmar-texto').textContent = texto ?? '';
+    const sim = $('#confirmar-sim');
+    sim.textContent = acao;
+    sim.className = perigo ? 'botao perigo' : 'botao primario';
+    return new Promise((resolve) => {
+      let resposta = false;
+      sim.onclick = () => { resposta = true; d.close(); };
+      d.onclick = (e) => {
+        const r = d.getBoundingClientRect();
+        const fora = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        if (e.target === d && fora) d.close();
+      };
+      d.onclose = () => resolve(resposta);
+      d.showModal();
+    });
+  }
+
+  // Menus ⋯: botão [data-menu] seguido do .menu-conta, dentro de .menu-ancora
+  const htmlMenu = (rotulo, itens) => `<div class="menu-ancora">
+      <button class="icone" type="button" data-menu aria-haspopup="true" aria-expanded="false" aria-label="${esc(rotulo)}">${ICONE.mais}</button>
+      <div class="menu-conta" hidden>${itens}</div></div>`;
+  function fecharMenus(exceto) {
+    $$('[data-menu][aria-expanded="true"]').forEach((b) => {
+      if (b === exceto) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.nextElementSibling.hidden = true;
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-menu]');
+    fecharMenus(botao);
+    if (!botao) return;
+    const abrir = botao.getAttribute('aria-expanded') !== 'true';
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.nextElementSibling.hidden = !abrir;
+    if (!abrir) return;
+    // Sem espaço embaixo (a barra de abas cobre o fim da tela no celular), o menu abre para cima
+    const menu = botao.nextElementSibling;
+    menu.classList.remove('para-cima');
+    const barra = $('.tabbar').getBoundingClientRect();
+    const limite = barra.top > 0 ? barra.top : innerHeight;
+    menu.classList.toggle('para-cima', menu.getBoundingClientRect().bottom > limite && botao.getBoundingClientRect().top > menu.offsetHeight);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenus(); });
+
+  // ---------- cálculos ----------
+  // Funções puras: não leem a tela nem o banco. Um dia é sempre o texto AAAA-MM-DD.
+  const INICIO_DO_DIA = 4;   // marcar algo à 1h da manhã conta para o dia anterior
+  const hojeDaMeta = (agora = new Date()) => isoLocal(inicioDoDia(agora, INICIO_DO_DIA));
+
+  // Contas entre dias em UTC, para fuso e horário de verão não mudarem o resultado
+  const numeroDoDia = (dia) => Date.parse(dia + 'T00:00:00Z') / 864e5;
+  const somarDias = (dia, n) => new Date((numeroDoDia(dia) + n) * 864e5).toISOString().slice(0, 10);
+  const diffDias = (de, ate) => numeroDoDia(ate) - numeroDoDia(de);
+  const diaSemana = (dia) => (new Date(numeroDoDia(dia) * 864e5).getUTCDay() + 6) % 7 + 1;   // 1 = segunda … 7 = domingo
+  const segundaDe = (dia) => somarDias(dia, 1 - diaSemana(dia));
+
+  // Mesmo dia N meses depois; em mês mais curto, o último dia dele
+  function somarMeses(dia, n) {
+    const [a, m, d] = dia.split('-').map(Number);
+    const ultimo = new Date(Date.UTC(a, m + n, 0)).getUTCDate();
+    return new Date(Date.UTC(a, m - 1 + n, Math.min(d, ultimo))).toISOString().slice(0, 10);
+  }
+  const fmtDia = (dia) => dia.split('-').reverse().join('/');   // 2027-01-05 -> 05/01/2027
+
+  const estaParada = (dia, paradas) => paradas.some((p) => p.inicio <= dia && (!p.fim || dia < p.fim));
+
+  // A rotina vale neste dia (início, fim, início da meta, pausas) e está prevista para ele
+  function rotinaNoDia(rotina, dia, meta, paradas) {
+    const vale = dia >= rotina.inicio && dia >= meta.inicio && (!rotina.fim || dia <= rotina.fim) && !estaParada(dia, paradas);
+    return vale && (!rotina.dias_semana || rotina.dias_semana.includes(diaSemana(dia)));
+  }
+
+  function esperadasNaSemana(rotina, segunda, meta, paradas) {
+    const dias = [0, 1, 2, 3, 4, 5, 6].filter((i) => rotinaNoDia(rotina, somarDias(segunda, i), meta, paradas)).length;
+    return rotina.dias_semana ? dias : Math.min(rotina.vezes_semana, dias);
+  }
+
+  // O feito de cada rotina é limitado ao esperado dela: treinar a mais não compensa outra ação
+  function resumoSemana(rotinas, segunda, meta, paradas, feitas) {
+    let fez = 0;
+    let total = 0;
+    rotinas.forEach((r) => {
+      const esperadas = esperadasNaSemana(r, segunda, meta, paradas);
+      total += esperadas;
+      fez += Math.min(feitas.get(`${r.id}|${segunda}`) ?? 0, esperadas);
+    });
+    return { fez, total };
+  }
+
+  // Só semanas fechadas, desde a primeira rotina; null enquanto não houver nenhuma
+  function constancia(rotinas, hoje, meta, paradas, feitas) {
+    if (!rotinas.length) return null;
+    let fez = 0;
+    let total = 0;
+    const primeira = rotinas.map((r) => r.inicio).sort()[0];
+    for (let s = segundaDe(primeira); s < segundaDe(hoje); s = somarDias(s, 7)) {
+      const semana = resumoSemana(rotinas, s, meta, paradas, feitas);
+      fez += semana.fez;
+      total += semana.total;
+    }
+    return total ? Math.round(100 * fez / total) : null;
+  }
+
+  // Junta as versões de cada rotina (mudança de frequência cria outra, ligada por substitui_id)
+  function agruparRotinas(acoes, hoje) {
+    const rotinas = acoes.filter((a) => a.tipo === 'rotina');
+    const ids = new Set(rotinas.map((r) => r.id));
+    const proxima = new Map(rotinas.filter((r) => r.substitui_id).map((r) => [r.substitui_id, r]));
+    return rotinas.filter((r) => !ids.has(r.substitui_id)).map((primeira) => {
+      const versoes = [primeira];
+      while (proxima.has(versoes.at(-1).id)) versoes.push(proxima.get(versoes.at(-1).id));
+      const futura = versoes.length > 1 && versoes.at(-1).inicio > hoje ? versoes.at(-1) : null;
+      const atual = futura ? versoes.at(-2) : versoes.at(-1);
+      return { atual, futura, versoes, encerrada: !futura && Boolean(atual.fim) && atual.fim <= hoje };
+    });
+  }
+
+  // Atrasadas e as que vencem no dia; sem nenhuma, a próxima da ordem. As concluídas no dia vêm depois.
+  function etapasDoDia(etapas, dia) {
+    const emOrdem = [...etapas].sort((a, b) => a.posicao - b.posicao);
+    const abertas = emOrdem.filter((e) => !e.concluida_em);
+    const urgentes = abertas.filter((e) => e.prazo && e.prazo <= dia)
+      .map((etapa) => ({ etapa, situacao: etapa.prazo < dia ? 'atrasada' : 'hoje' }));
+    const lista = urgentes.length ? urgentes : abertas.slice(0, 1).map((etapa) => ({ etapa, situacao: 'proxima' }));
+    return [...lista, ...emOrdem.filter((e) => e.concluida_em === dia).map((etapa) => ({ etapa, situacao: 'feita' }))];
+  }
+
+  // Quantas ações ainda faltam no dia; as de N vezes só contam enquanto a semana não estiver cumprida
+  function faltamNoDia(rotinas, etapas, dia, meta, paradas, marcadas, feitas) {
+    const segunda = segundaDe(dia);
+    const faltaRotina = (r) => rotinaNoDia(r, dia, meta, paradas) && !marcadas.has(`${r.id}|${dia}`)
+      && (Boolean(r.dias_semana) || (feitas.get(`${r.id}|${segunda}`) ?? 0) < r.vezes_semana);
+    const urgente = (e) => e.situacao === 'atrasada' || e.situacao === 'hoje';
+    return rotinas.filter(faltaRotina).length + etapasDoDia(etapas, dia).filter(urgente).length;
+  }
+
+  // Serve para subir ou descer; fica entre 0 e 100. Só é 100 quando o alvo foi mesmo atingido.
+  function progressoNumero(inicial, atual, alvo) {
+    const fracao = (atual - inicial) / (alvo - inicial);
+    return fracao >= 1 ? 100 : Math.min(99, Math.round(100 * Math.max(0, fracao)));
+  }
+
+  const tempoDaMeta = (meta, hoje) => ({
+    passaram: Math.max(0, diffDias(meta.inicio, hoje)),
+    faltam: meta.prazo ? diffDias(hoje, meta.prazo) : null,
+  });
+
+  // Dias seguidos até hoje; se hoje ainda não foi marcado, até ontem
+  function sequencia(dias, hoje) {
+    let dia = dias.has(hoje) ? hoje : somarDias(hoje, -1);
+    let n = 0;
+    while (dias.has(dia)) { n++; dia = somarDias(dia, -1); }
+    return n;
+  }
+
+  function estadoHoje(metas) {
+    if (!metas.length) return 'sem-metas';
+    if (metas.some((m) => m.principal)) return 'principal';
+    return metas.some((m) => m.status === 'ativa') ? 'escolher' : 'sem-ativas';
+  }
+
+  // "86,5" -> 86.5, "10.000" -> 10000, "86.5" -> 86.5; o que não for número -> null
+  function lerNumero(texto) {
+    let s = String(texto ?? '').trim();
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+  }
+  const fmtNumero = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+  const NOMES_DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+  function textoFrequencia(rotina) {
+    if (rotina.vezes_semana) return `${rotina.vezes_semana}x por semana`;
+    const nomes = [...rotina.dias_semana].sort().map((d) => NOMES_DIAS[d - 1]);
+    if (nomes.length === 7) return 'todos os dias';
+    return nomes.length === 1 ? `só ${nomes[0]}` : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
+  }
+
+  // "#hoje", "#metas", "#meta/<id>/<segmento>". Qualquer outro # (ex.: volta do login do Google) não é rota
+  function lerRota(hash) {
+    if (hash === '#hoje') return { tela: 'hoje' };
+    if (hash === '#metas') return { tela: 'metas' };
+    const m = /^#meta\/([0-9a-f-]{36})(?:\/(plano|identidade|progresso))?$/.exec(hash);
+    return m ? { tela: 'meta', id: m[1], segmento: m[2] ?? 'plano' } : null;
+  }
+
+  // ---------- autenticação ----------
+  // Não há "Criar conta": o banco é pessoal e as contas são criadas pelo painel do Supabase
+  $('#form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#email').value.trim();
+    const password = $('#senha').value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) aviso('Não foi possível entrar: ' + error.message, true);
+    else $('#form-login').reset();   // a senha não fica na página para depois do "Sair"
+  });
+
+  // Redireciona para o Google; na volta o supabase-js lê a sessão da URL e dispara onAuthStateChange
+  $('#entrar-google').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) aviso('Não foi possível entrar com Google: ' + error.message, true);
+  });
+
+  $('#sair').addEventListener('click', async () => {
+    fecharMenuConta();
+    if (!await podeSair()) return;
+    supabase.auth.signOut();
+  });
+
+  function fecharMenuConta() {
+    $('#menu-conta').hidden = true;
+    $('#avatar').setAttribute('aria-expanded', 'false');
+  }
+  $('#avatar').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const abrir = $('#menu-conta').hidden;
+    $('#menu-conta').hidden = !abrir;
+    $('#avatar').setAttribute('aria-expanded', String(abrir));
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.conta')) fecharMenuConta();
+  });
+
+  let usuarioAtual = null;
+  // setTimeout evita chamar o Supabase de dentro do callback (recomendação da documentação)
+  supabase.auth.onAuthStateChange((_evento, session) => {
+    setTimeout(() => mostrarTela(session), 0);
+  });
+
+  // Zera todo o estado do módulo (troca de usuário ou saída)
+  function limparEstado() {
+    zerarDados();
+    $$('dialog[open]').forEach((d) => d.close());   // um diálogo modal aberto deixaria a tela de login inerte
+    $('#hoje-corpo').innerHTML = '';
+    $('#lista-metas').innerHTML = '';
+    $('#aba-meta').innerHTML = '';
+    $('#aba-cadastro').innerHTML = '';
+    esquecerPendentes();
+    cadastro = null;
+    anotacoes = new Map();
+    rascunhos = new Map();
+    hashAplicado = '';
+    $('#seletor-dia').hidden = true;
+    diasAtras = 0;
+    telaAnterior = 'hoje';
+  }
+
+  async function mostrarTela(session) {
+    const logado = Boolean(session);
+    $('#tela-login').hidden = logado;
+    $('#tela-app').hidden = !logado;
+    if (!logado) {
+      // Só ao sair: antes do login, o # pode ser a sessão que o Google devolveu
+      if (usuarioAtual) history.replaceState(null, '', location.pathname + location.search);
+      usuarioAtual = null;
+      limparEstado();
+      return;
+    }
+    if (usuarioAtual === session.user.id) return;   // ex.: renovação de token
+
+    usuarioAtual = session.user.id;
+    limparEstado();
+    const email = session.user.email ?? '';
+    $('#usuario').textContent = email;
+    $('#avatar').textContent = (email[0] ?? '?').toUpperCase();
+    aplicarRota();
+    await carregarTudo();
+    if (usuarioAtual === session.user.id) aplicarRota();
+  }
+
+  // Ao voltar para o app, busca o que mudou em outro aparelho, sem mexer no que está sendo editado
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !usuarioAtual || dialogoAberto() || editando()) return;
+    if (await carregarTudo() && !dialogoAberto() && !editando()) aplicarRota();
+  });
+  const editando = () => Boolean(document.activeElement?.closest('#tela-app input, #tela-app textarea'));
+
+  // ---------- rotas ----------
+  $$('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara('#' + b.dataset.aba)));
+  window.addEventListener('hashchange', aplicarRota);
+
+  function irPara(hash) {
+    if (location.hash === hash) aplicarRota(); else location.hash = hash;
+  }
+  // Troca de endereço sem criar um passo no "voltar" do navegador
+  function trocarRota(hash) {
+    history.replaceState(null, '', hash);
+    aplicarRota();
+  }
+
+  let hashAplicado = '';   // endereço da tela que está sendo mostrada
+
+  // Com uma resposta ainda não salva, a troca de tela espera a gravação
+  async function salvarAntesDeTrocar() {
+    const destino = location.hash;
+    if (hashAplicado) history.replaceState(null, '', hashAplicado);
+    if (await podeSair()) trocarRota(destino);
+  }
+
+  // Mostra a tela do endereço. Sem sessão não faz nada: o # pode ser a volta do login do Google
+  function aplicarRota() {
+    if (!usuarioAtual) return;
+    if (pendentes.size) { salvarAntesDeTrocar(); return; }
+    const rota = lerRota(location.hash);
+    if (!rota) return trocarRota('#hoje');
+    if (rota.tela === 'meta' && carregado && !metaPorId(rota.id)) {
+      aviso('Essa meta não existe mais.', true);
+      return trocarRota('#metas');
+    }
+    hashAplicado = location.hash;
+    if (rota.tela !== 'meta') telaAnterior = rota.tela;
+    if (cadastro && rota.id !== cadastro.metaId) cadastro = null;
+    abrirAba(cadastro ? 'cadastro' : rota.tela);
+  }
+
+  let telaVisivel = null;
+  let telaAnterior = 'hoje';   // para onde o "voltar" do detalhe leva
+
+  function abrirAba(nome) {
+    $$('.nav-botao').forEach((b) => {
+      if (b.dataset.aba === (nome === 'meta' || nome === 'cadastro' ? telaAnterior : nome)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $$('.aba').forEach((s) => { s.hidden = s.id !== 'aba-' + nome; });
+    if (telaVisivel !== nome) window.scrollTo(0, 0);
+    telaVisivel = nome;
+    redesenhar();
+  }
+
+  // Desenha de novo a tela que está visível, a partir do estado, sem perder o foco do teclado
+  function redesenhar() {
+    if (!usuarioAtual) return;
+    if (!carregado) return desenharCarga();
+    const ativo = document.activeElement;
+    const foco = ativo?.dataset?.foco;
+    const cursor = foco && ativo.matches('input, textarea') ? [ativo.selectionStart, ativo.selectionEnd] : null;
+    diaDesenhado = hojeDaMeta();
+    if (telaVisivel === 'hoje') desenharHoje();
+    if (telaVisivel === 'metas') desenharMetas();
+    if (telaVisivel === 'cadastro' && cadastro) desenharCadastro();
+    if (telaVisivel === 'meta') { const rota = lerRota(location.hash); desenharMeta(rota.id, rota.segmento); }
+    const novo = foco && $(`[data-foco="${foco}"]`);
+    if (!novo) return;
+    novo.focus({ preventScroll: true });
+    if (cursor) novo.setSelectionRange(...cursor);
+  }
+
+  const htmlFalha = (texto, acao) => `<div class="vazio"><p>${texto}</p><button class="botao" type="button" ${acao}>Tentar de novo</button></div>`;
+
+  // Antes da primeira carga terminar, ou se ela falhar
+  function desenharCarga() {
+    const alvo = $({ hoje: '#hoje-corpo', metas: '#lista-metas' }[telaVisivel] ?? '#aba-meta');
+    alvo.innerHTML = cargaFalhou ? htmlFalha('Não foi possível carregar suas metas.', 'data-recarregar') : '<p class="vazio">Carregando…</p>';
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-recarregar]')) { cargaFalhou = false; redesenhar(); recarregar(); }
+    if (e.target.closest('[data-redesenhar]')) redesenhar();
+  });
+
+  // Com o app aberto na virada das 4h, a tela passa para o novo dia
+  let diaDesenhado = null;
+  function conferirDia() {
+    if (usuarioAtual && carregado && diaDesenhado !== hojeDaMeta() && !dialogoAberto() && !editando()) redesenhar();
+  }
+  setInterval(conferirDia, 60000);
+  window.addEventListener('focus', conferirDia);
+
+  // ---------- dados ----------
+  let metas, acoes, paradas, marcadas, feitas, feitasDesde, historico, checkins, afirmacoes, medicoes, carregado, cargaFalhou;
+  function zerarDados() {
+    metas = [];
+    acoes = [];
+    paradas = [];
+    marcadas = new Set();      // "acaoId|dia"
+    feitas = new Map();        // "acaoId|segunda" -> quantas marcações na semana
+    feitasDesde = '';          // primeira semana que está em feitas; as anteriores vêm do histórico
+    historico = new Map();     // metaId -> [{ acao_id, semana, feitas }], carregado em Progresso
+    checkins = new Set();      // dias
+    afirmacoes = new Map();    // metaId -> lista em ordem
+    medicoes = new Map();      // metaId -> lista por data
+    carregado = false;
+    cargaFalhou = false;
+  }
+  zerarDados();
+
+  const metaPrincipal = () => metas.find((m) => m.principal);
+  const metaPorId = (id) => metas.find((m) => m.id === id);
+  const rotinasDa = (metaId) => acoes.filter((a) => a.meta_id === metaId && a.tipo === 'rotina');
+  const etapasDa = (metaId) => acoes.filter((a) => a.meta_id === metaId && a.tipo === 'etapa');
+  const paradasDa = (metaId) => paradas.filter((p) => p.meta_id === metaId);
+  // Valor da medição mais recente; sem medição, o inicial; null se a meta não tem número
+  const valorAtual = (meta) => meta.unidade ? medicoes.get(meta.id)?.at(-1)?.valor ?? meta.valor_inicial : null;
+
+  function agruparPorMeta(linhas) {
+    const mapa = new Map();
+    linhas.forEach((l) => mapa.set(l.meta_id, [...(mapa.get(l.meta_id) ?? []), l]));
+    return mapa;
+  }
+
+  // Marcações mudam a tela antes do banco. Enquanto uma não volta, outro toque nela é ignorado.
+  const gravando = new Map();   // chave -> promessa
+  let escritas = 0;             // muda a cada gravação, para uma leitura simultânea saber que ficou velha
+  async function gravarOtimista({ chave, aplicar, desfazer, gravar }) {
+    if (gravando.has(chave)) return;
+    const usuario = usuarioAtual;
+    escritas++;
+    aplicar();
+    const promessa = Promise.resolve().then(gravar);   // a consulta do supabase-js roda a cada await; a promessa, uma vez só
+    gravando.set(chave, promessa);
+    redesenhar();
+    const { error } = await promessa;
+    gravando.delete(chave);
+    escritas++;
+    if (!error || usuario !== usuarioAtual) return;
+    desfazer();
+    redesenhar();
+    aviso('Não foi possível salvar: ' + motivo(error), true);
+    if (motivo(error) === NAO_EXISTE) recarregar();   // tira da tela o que foi excluído em outro aparelho
+  }
+
+  // Busca tudo o que as telas Hoje e Metas usam. Se algo falhar, o estado anterior continua valendo.
+  // Duas leituras podem se cruzar (voltar ao app e salvar): só vale o resultado da mais recente.
+  let numeroDaCarga = 0;
+  let cargaMaisRecente = null;
+  function carregarTudo() {
+    cargaMaisRecente = lerTudo(++numeroDaCarga);
+    return cargaMaisRecente;
+  }
+
+  async function lerTudo(numero) {
+    const usuario = usuarioAtual;
+    while (gravando.size) await Promise.all(gravando.values());
+    const escritasAntes = escritas;
+    const desde = segundaDe(somarDias(hojeDaMeta(), -7));
+    const lidos = await Promise.all([
+      buscarTudo(() => supabase.from('metas').select('*').order('created_at').order('id')),
+      buscarTudo(() => supabase.from('acoes').select('*').order('posicao').order('created_at').order('id')),
+      buscarTudo(() => supabase.from('paradas').select('meta_id, inicio, fim').order('id')),
+      buscarTudo(() => supabase.from('medicoes').select('meta_id, data, valor').order('data').order('meta_id')),
+      buscarTudo(() => supabase.from('marcacoes').select('acao_id, data').gte('data', desde).order('data').order('acao_id')),
+      supabase.from('checkins').select('data').order('data', { ascending: false }).limit(400),
+      buscarTudo(() => supabase.from('afirmacoes').select('id, meta_id, texto, posicao').order('posicao').order('created_at').order('id')),
+    ]);
+    if (usuario !== usuarioAtual) return false;
+    if (numero !== numeroDaCarga) return cargaMaisRecente;
+    const erro = lidos.find((r) => r.error)?.error;
+    if (erro) {
+      aviso('Não foi possível carregar suas metas: ' + motivo(erro), true);
+      cargaFalhou = true;
+      if (!carregado) redesenhar();
+      return false;
+    }
+    if (escritas !== escritasAntes) return carregarTudo();   // algo foi marcado durante a leitura
+    const [rMetas, rAcoes, rParadas, rMedicoes, rMarcacoes, rCheckins, rAfirmacoes] = lidos.map((r) => r.data);
+    metas = rMetas;
+    acoes = rAcoes;
+    paradas = rParadas;
+    medicoes = agruparPorMeta(rMedicoes);
+    afirmacoes = agruparPorMeta(rAfirmacoes);
+    checkins = new Set(rCheckins.map((c) => c.data));
+    marcadas = new Set(rMarcacoes.map((m) => `${m.acao_id}|${m.data}`));
+    feitasDesde = desde;
+    feitas = new Map();
+    rMarcacoes.forEach((m) => {
+      const chave = `${m.acao_id}|${segundaDe(m.data)}`;
+      feitas.set(chave, (feitas.get(chave) ?? 0) + 1);
+    });
+    carregado = true;
+    return true;
+  }
+
+  // Depois de gravar: busca de novo e redesenha
+  async function recarregar() {
+    const ok = await carregarTudo();
+    if (ok) aplicarRota();
+    return ok;
+  }
+
+  // ---------- metas (lista) ----------
+  // Metas ativas: a principal, depois as de prazo mais próximo; as sem prazo no fim
+  const ordemDasMetas = (a, b) => Number(b.principal) - Number(a.principal)
+    || (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999') || a.created_at.localeCompare(b.created_at);
+
+  function htmlMenuMeta(meta) {
+    const item = (acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-meta="${acao}" data-id="${meta.id}">${texto}</button>`;
+    const itens = [];
+    if (meta.status === 'ativa') {
+      if (!meta.principal) itens.push(item('principal', 'Tornar principal'));
+      itens.push(item('editar', 'Editar'), item('pausar', 'Pausar'), item('concluir', 'Concluir'));
+    } else {
+      itens.push(item('reativar', 'Reativar'));
+    }
+    itens.push(item('excluir', 'Excluir', 'perigo'));
+    return htmlMenu(`Opções de ${meta.titulo}`, itens.join(''));
+  }
+
+  function htmlBarraNumero(meta) {
+    const pct = progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo);
+    return `<div class="barra${pct === 100 ? ' completa' : ''}" aria-hidden="true"><span style="width: ${pct}%"></span></div>`;
+  }
+  const textoNumero = (meta) => `${fmtNumero(valorAtual(meta))} ${meta.unidade} · ${progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo)}%`;
+
+  function htmlLinhaMeta(meta) {
+    const info = [];
+    if (meta.status === 'concluida') info.push(`Concluída em ${fmtDia(meta.concluida_em)}`);
+    else if (meta.prazo) info.push(`Até ${fmtDia(meta.prazo)}`);
+    if (meta.status === 'ativa') {
+      const { fez, total } = resumoSemana(rotinasDa(meta.id), segundaDe(hojeDaMeta()), meta, paradasDa(meta.id), feitas);
+      if (total) info.push(`${fez} de ${total} na semana`);
+    }
+    if (meta.unidade) info.push(textoNumero(meta));
+    return `<li class="linha-meta cartao">
+      <button class="abrir-meta" type="button" data-abrir-meta="${meta.id}">
+        ${meta.principal ? '<span class="selo-principal">Principal</span>' : ''}
+        <span class="nome">${esc(meta.titulo)}</span>
+        ${info.length ? `<span class="meta-info">${esc(info.join(' · '))}</span>` : ''}
+        ${meta.unidade ? htmlBarraNumero(meta) : ''}
+      </button>
+      ${htmlMenuMeta(meta)}</li>`;
+  }
+
+  function desenharMetas() {
+    const alvo = $('#lista-metas');
+    if (!metas.length) { alvo.innerHTML = '<p class="vazio">Nenhuma meta ainda. Comece por uma só.</p>'; return; }
+    const lista = (itens) => `<ul class="lista-metas">${itens.map(htmlLinhaMeta).join('')}</ul>`;
+    const abertas = new Set([...alvo.querySelectorAll('details[open]')].map((d) => d.dataset.secao));
+    const secao = (status, titulo) => {
+      const itens = metas.filter((m) => m.status === status);
+      return itens.length ? `<details class="recolhida" data-secao="${status}"${abertas.has(status) ? ' open' : ''}>
+        <summary><span>${titulo} (${itens.length})</span>${ICONE.baixo}</summary>${lista(itens)}</details>` : '';
+    };
+    const ativas = metas.filter((m) => m.status === 'ativa').sort(ordemDasMetas);
+    alvo.innerHTML = (ativas.length ? lista(ativas) : '<p class="vazio">Nenhuma meta ativa.</p>')
+      + secao('pausada', 'Pausadas') + secao('concluida', 'Concluídas');
+  }
+
+  // As opções da meta aparecem na lista e no detalhe
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-acao-meta]');
+    if (!botao) return;
+    const { acaoMeta, id } = botao.dataset;
+    if (acaoMeta === 'principal') tornarPrincipal(id);
+    if (acaoMeta === 'editar') abrirDialogoMeta(id);
+    if (acaoMeta === 'pausar') mudarStatus(id, 'pausada');
+    if (acaoMeta === 'reativar') mudarStatus(id, 'ativa');
+    if (acaoMeta === 'concluir') mudarStatus(id, 'concluida');
+    if (acaoMeta === 'excluir') excluirMeta(id);
+  });
+
+  async function tornarPrincipal(id) {
+    const atual = metaPrincipal();
+    if (atual && atual.id !== id && !await confirmar({
+      titulo: 'Trocar a meta principal?',
+      texto: `${atual.titulo} volta para a lista, sem perder nada.`,
+      acao: 'Trocar',
+    })) return false;
+    const { error } = await supabase.rpc('definir_principal', { p_meta_id: id });
+    if (error) aviso('Não foi possível trocar a meta principal: ' + motivo(error), true);
+    else aviso('Meta principal definida!');
+    await recarregar();
+    return !error;
+  }
+
+  async function mudarStatus(id, status) {
+    if (status === 'concluida' && !await confirmar({
+      titulo: 'Concluir esta meta?',
+      texto: 'Ela vai para as concluídas com a data de hoje. Você pode reativar depois.',
+      acao: 'Concluir meta',
+    })) return false;
+    const { error } = await supabase.rpc('mudar_status', { p_meta_id: id, p_status: status, p_hoje: hojeDaMeta() });
+    if (error) aviso('Não foi possível mudar a meta: ' + motivo(error), true);
+    else aviso({ ativa: 'Meta reativada!', pausada: 'Meta pausada.', concluida: 'Meta concluída!' }[status]);
+    await recarregar();
+    return !error;
+  }
+
+  // Atalhos que abrem uma meta
+  document.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-abrir-meta]');
+    if (botao) irPara(`#meta/${botao.dataset.abrirMeta}`);
+  });
+
+  async function excluirMeta(id) {
+    if (!await confirmar({
+      titulo: 'Excluir esta meta?',
+      texto: 'As respostas, o plano, as marcações, as medições e as anotações dela serão apagados. Não dá para desfazer.',
+      acao: 'Excluir meta',
+      perigo: true,
+    })) return false;
+    const { error } = await supabase.from('metas').delete().eq('id', id);
+    if (!error && lerRota(location.hash)?.id === id) history.replaceState(null, '', '#metas');
+    await recarregar();
+    if (error) aviso('Não foi possível excluir a meta: ' + motivo(error), true);
+    else aviso('Meta excluída.');
+    return !error;
+  }
+
+  // ---------- editor de meta ----------
+  let metaEmEdicao = null;   // id, ou null para meta nova
+
+  document.addEventListener('click', (e) => { if (e.target.closest('#nova-meta, [data-nova-meta]')) abrirDialogoMeta(); });
+
+  function abrirDialogoMeta(id) {
+    const meta = id ? metaPorId(id) : null;
+    metaEmEdicao = meta?.id ?? null;
+    $('#titulo-dialogo-meta').textContent = meta ? 'Editar meta' : 'Nova meta';
+    $('#meta-titulo').value = meta?.titulo ?? '';
+    $('#meta-motivo').value = meta?.motivo ?? '';
+    $('#meta-inicio').value = meta?.inicio ?? hojeDaMeta();
+    $('#meta-prazo').value = meta?.prazo ?? '';
+    $('#meta-unidade').value = meta?.unidade ?? '';
+    $('#meta-inicial').value = meta?.unidade ? fmtNumero(meta.valor_inicial) : '';
+    $('#meta-alvo').value = meta?.unidade ? fmtNumero(meta.valor_alvo) : '';
+    $('#caixa-principal').hidden = Boolean(meta);
+    $('#meta-principal').checked = !metaPrincipal();
+    mostrarErroDialogo('#erro-meta');
+    $('#dialogo-meta').showModal();
+  }
+
+  $$('[data-meses]').forEach((b) => b.addEventListener('click', () => {
+    $('#meta-prazo').value = somarMeses($('#meta-inicio').value || hojeDaMeta(), Number(b.dataset.meses));
+  }));
+
+  // Devolve { dados } ou { erro }
+  function lerFormularioMeta() {
+    const valor = (seletor) => $(seletor).value.trim();
+    const dados = { titulo: valor('#meta-titulo'), motivo: valor('#meta-motivo') || null, inicio: valor('#meta-inicio'),
+      prazo: valor('#meta-prazo') || null, unidade: null, valor_inicial: null, valor_alvo: null };
+    if (!dados.titulo) return { erro: 'Escreva o título da meta.' };
+    if (!dados.inicio) return { erro: 'Escolha a data de início.' };
+    if (dados.prazo && dados.prazo <= dados.inicio) return { erro: 'O prazo precisa ser depois do início.' };
+    const numero = [valor('#meta-unidade'), valor('#meta-inicial'), valor('#meta-alvo')];
+    if (numero.some(Boolean)) {
+      if (!numero.every(Boolean)) return { erro: 'Para usar um número, preencha unidade, valor inicial e alvo.' };
+      dados.unidade = numero[0];
+      dados.valor_inicial = lerNumero(numero[1]);
+      dados.valor_alvo = lerNumero(numero[2]);
+      if (dados.valor_inicial === null || dados.valor_alvo === null) return { erro: 'Valor inicial e alvo precisam ser números, como 86,5.' };
+      if (dados.valor_inicial === dados.valor_alvo) return { erro: 'O alvo precisa ser diferente do valor inicial.' };
+    }
+    return { dados };
+  }
+
+  $('#salvar-meta').addEventListener('click', async (e) => {
+    const { dados, erro } = lerFormularioMeta();
+    if (erro) return mostrarErroDialogo('#erro-meta', erro);
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const quer = !metaEmEdicao && $('#meta-principal').checked;
+    const direto = quer && !metaPrincipal();   // sem principal: já nasce como ela
+    const { data, error } = metaEmEdicao
+      ? await supabase.from('metas').update(dados).eq('id', metaEmEdicao).select('id').single()
+      : await supabase.from('metas').insert({ ...dados, principal: direto }).select('id').single();
+    botao.disabled = false;
+    if (error?.code === '23505') {   // outro aparelho definiu uma principal enquanto este formulário estava aberto
+      await recarregar();
+      return mostrarErroDialogo('#erro-meta', 'Outra meta já virou a principal. Salve de novo para trocar.');
+    }
+    if (error) return mostrarErroDialogo('#erro-meta', 'Não foi possível salvar: ' + motivo(error));
+    const nova = !metaEmEdicao;
+    $('#dialogo-meta').close();
+    aviso(nova ? 'Meta criada!' : 'Meta salva!');
+    await recarregar();
+    if (quer && !direto) await tornarPrincipal(data.id);
+    if (nova && metaPorId(data.id)) iniciarCadastro(data.id);
+  });
+
+  // ---------- hoje ----------
+  const MAX_DIAS_ATRAS = 7;
+  let diasAtras = 0;   // guardado como distância, para "hoje" acompanhar a virada do dia
+  const diaSelecionado = () => somarDias(hojeDaMeta(), -diasAtras);
+  const fmtDiaCurto = (dia) => `${NOMES_DIAS[diaSemana(dia) - 1]}, ${Number(dia.slice(8))} ${MESES[Number(dia.slice(5, 7)) - 1]}`;
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  function mudarDia(n) {
+    diasAtras = Math.min(MAX_DIAS_ATRAS, Math.max(0, n));
+    desenharHoje();
+  }
+  $('#dia-antes').addEventListener('click', () => mudarDia(diasAtras + 1));
+  $('#dia-depois').addEventListener('click', () => mudarDia(diasAtras - 1));
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-voltar-hoje]')) mudarDia(0); });
+
+  function textoPrazo(meta) {
+    const hoje = hojeDaMeta();
+    const comeca = diffDias(hoje, meta.inicio);
+    if (comeca > 0) return `Começa em ${plural(comeca, 'dia', 'dias')}`;
+    const { faltam } = tempoDaMeta(meta, hoje);
+    if (faltam === null || faltam < 0) return '';
+    return faltam === 0 ? 'Vence hoje' : `${faltam === 1 ? 'Falta' : 'Faltam'} ${plural(faltam, 'dia', 'dias')}`;
+  }
+
+  const botaoMeta = (meta, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-meta="${acao}" data-id="${meta.id}">${texto}</button>`;
+
+  // Prazo vencido e alvo atingido pedem uma decisão; aparecem em Hoje e no detalhe
+  function htmlDecisoes(meta) {
+    if (meta.status !== 'ativa') return '';
+    const { faltam } = tempoDaMeta(meta, hojeDaMeta());
+    const venceu = faltam !== null && faltam < 0 ? `<div class="convite cartao atraso"><p>O prazo venceu há ${plural(-faltam, 'dia', 'dias')}.</p>
+      <div class="botoes">${botaoMeta(meta, 'editar', 'Mudar prazo')}${botaoMeta(meta, 'concluir', 'Concluir meta')}</div></div>` : '';
+    const chegou = !venceu && meta.unidade && progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo) === 100
+      ? `<div class="convite cartao"><p>Você chegou ao alvo.</p><div class="botoes">${botaoMeta(meta, 'concluir', 'Concluir meta')}</div></div>` : '';
+    return venceu + chegou;
+  }
+
+  function htmlMetaPrincipal(meta) {
+    const prazo = textoPrazo(meta);
+    return `<a class="meta-principal" href="#meta/${meta.id}">
+      <span class="sobretitulo">Meta principal</span>
+      <h2>${esc(meta.titulo)}</h2>
+      ${meta.unidade ? htmlBarraNumero(meta) : ''}
+      ${meta.unidade || prazo ? `<span class="rodape">${meta.unidade ? `<b>${esc(textoNumero(meta))}</b>` : ''}<span>${prazo}</span></span>` : ''}</a>`;
+  }
+
+  function htmlSemPrincipal(estado) {
+    const criar = (texto, classe = 'primario grande') => `<button class="botao ${classe}" type="button" data-nova-meta>${texto}</button>`;
+    if (estado === 'sem-metas') {
+      return `<h2>Qual é a sua meta?</h2><p class="dica">Escolha uma só para ser o seu foco. As outras você cadastra depois.</p>${criar('Criar meta principal')}`;
+    }
+    if (estado === 'escolher') {
+      const ativas = metas.filter((m) => m.status === 'ativa').sort(ordemDasMetas);
+      return `<h2>Escolha sua meta principal</h2><p class="dica">Ela fica sempre nesta página. As outras continuam na lista.</p>
+        <div class="escolha">${ativas.map((m) => botaoMeta(m, 'principal', esc(m.titulo))).join('')}</div>${criar('Criar outra', 'largo')}`;
+    }
+    return `<h2>Qual é a próxima meta?</h2><p class="dica">Você não tem nenhuma meta ativa agora.</p>${criar('Criar meta principal')}
+      <button class="botao largo" type="button" data-ver-metas>Ver pausadas e concluídas</button>`;
+  }
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-ver-metas]')) irPara('#metas'); });
+
+  function desenharHoje() {
+    const estado = estadoHoje(metas);
+    const meta = metaPrincipal();
+    $('#seletor-dia').hidden = !meta;
+    if (!meta) { $('#hoje-corpo').innerHTML = `<div class="vazio-hoje">${htmlSemPrincipal(estado)}</div>`; return; }
+    const dia = diaSelecionado();
+    $('#dia-texto').textContent = fmtDiaCurto(dia);
+    $('#dia-antes').disabled = diasAtras === MAX_DIAS_ATRAS;
+    $('#dia-depois').disabled = diasAtras === 0;
+    $('#hoje-corpo').innerHTML = `
+      ${diasAtras ? `<div class="outro-dia"><span>Marcando ${fmtDiaCurto(dia)}</span><button class="botao" type="button" data-voltar-hoje>Voltar para hoje</button></div>` : ''}
+      <div class="hoje-colunas">
+        <div>${htmlMetaPrincipal(meta)}${htmlDecisoes(meta)}${diasAtras ? '' : htmlCheckin(meta)}</div>
+        <div><div id="acoes-principal" class="bloco-acoes"></div>${htmlOutrasMetas(dia)}</div>
+      </div>`;
+    desenharAcoesDoDia($('#acoes-principal'), meta.id, dia);
+    $$('[data-acoes-de]').forEach((el) => desenharAcoesDoDia(el, el.dataset.acoesDe, dia));
+  }
+
+  // Rotinas e etapas de uma meta em um dia. Na principal, com o título, o resumo da semana e o convite para montar o plano.
+  function desenharAcoesDoDia(container, metaId, dia) {
+    const meta = metaPorId(metaId);
+    if (dia < meta.inicio) { container.innerHTML = meta.principal ? '' : '<p class="dica lista-vazia">Ainda não começou.</p>'; return; }
+    const segunda = segundaDe(dia);
+    const rotinas = rotinasDa(metaId);
+    const etapas = etapasDa(metaId);
+    const pausas = paradasDa(metaId);
+    if (meta.principal && !rotinas.length && !etapas.length) {
+      container.innerHTML = `<div class="convite cartao"><p><b>Monte o plano de ação.</b> Sem ele, a meta é só um desejo.</p>
+        <a class="botao" href="#meta/${metaId}/plano">Montar plano</a></div>`;
+      return;
+    }
+    const linhaRotina = (r) => {
+      const vezes = feitas.get(`${r.id}|${segunda}`) ?? 0;
+      const esperadas = esperadasNaSemana(r, segunda, meta, pausas);
+      const marcada = marcadas.has(`${r.id}|${dia}`);
+      const cumprida = vezes >= esperadas;
+      return `<li class="linha-acao cartao${marcada ? ' feita' : ''}"><span class="texto"><span class="nome">${esc(r.titulo)}</span>
+        <span class="meta-info${cumprida ? ' cumprida' : ''}">${vezes} de ${esperadas} na semana</span></span>
+        <button class="marcar" type="button" data-marcar-rotina="${r.id}" data-dia="${dia}" data-foco="r-${r.id}" aria-pressed="${marcada}" aria-label="${esc(r.titulo)}">${ICONE.check}</button></li>`;
+    };
+    const TEXTO_ETAPA = { proxima: 'próxima etapa', hoje: 'etapa, vence hoje', feita: 'etapa feita' };
+    const linhaEtapa = ({ etapa, situacao }) => {
+      const info = situacao === 'atrasada' ? `atrasada, era até ${fmtDiaMes(etapa.prazo)}`
+        : TEXTO_ETAPA[situacao] + (situacao === 'proxima' && etapa.prazo ? ` · até ${fmtDiaMes(etapa.prazo)}` : '');
+      return `<li class="linha-acao cartao${situacao === 'feita' ? ' feita' : ''}"><span class="texto"><span class="nome">${esc(etapa.titulo)}</span>
+        <span class="meta-info${situacao === 'atrasada' ? ' atrasada' : ''}">${info}</span></span>${botaoEtapa(etapa, dia)}</li>`;
+    };
+    const linhas = [...rotinas.filter((r) => rotinaNoDia(r, dia, meta, pausas)).map(linhaRotina), ...etapasDoDia(etapas, dia).map(linhaEtapa)];
+    const semana = resumoSemana(rotinas, segunda, meta, pausas, feitas);
+    container.innerHTML = `
+      ${meta.principal ? `<div class="grupo-titulo"><h2 class="sobretitulo">${diasAtras ? 'Ações do dia' : 'Ações de hoje'}</h2>
+        ${semana.total ? `<span class="meta-info">Semana: ${semana.fez} de ${semana.total}</span>` : ''}</div>` : ''}
+      ${linhas.length ? `<ul class="lista-acoes">${linhas.join('')}</ul>` : '<p class="dica lista-vazia">Nenhuma ação para este dia.</p>'}`;
+  }
+
+  function htmlOutrasMetas(dia) {
+    const outras = metas.filter((m) => m.status === 'ativa' && !m.principal).sort(ordemDasMetas);
+    if (!outras.length) return '';
+    const faltam = outras.reduce((n, m) => n + (dia < m.inicio ? 0
+      : faltamNoDia(rotinasDa(m.id), etapasDa(m.id), dia, m, paradasDa(m.id), marcadas, feitas)), 0);
+    const aberta = Boolean($('.outras-metas[open]'));
+    return `<details class="recolhida outras-metas"${aberta ? ' open' : ''}>
+      <summary data-foco="outras-metas"><span>Outras metas (${outras.length})</span><span class="atalhos">${faltam ? `${plural(faltam, 'ação', 'ações')} ${diasAtras ? 'no dia' : 'hoje'}` : 'nada pendente'}${ICONE.baixo}</span></summary>
+      ${outras.map((m) => `<section class="outra-meta"><h3><a href="#meta/${m.id}">${esc(m.titulo)}</a></h3><div data-acoes-de="${m.id}"></div></section>`).join('')}</details>`;
+  }
+
+  $('#hoje-corpo').addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-marcar-rotina]');
+    if (botao && !virouODia(botao.dataset.dia)) alternarMarcacao(botao.dataset.marcarRotina, botao.dataset.dia);
+  });
+
+  // Toque em uma tela desenhada antes da virada das 4h: mostra o novo dia em vez de gravar no anterior
+  function virouODia(dia) {
+    if (telaVisivel !== 'hoje' || dia === diaSelecionado()) return false;
+    redesenhar();
+    aviso('O dia virou. Confira e marque de novo.');
+    return true;
+  }
+
+  async function alternarMarcacao(acaoId, dia) {
+    const chave = `${acaoId}|${dia}`;
+    const chaveSemana = `${acaoId}|${segundaDe(dia)}`;
+    const marcar = !marcadas.has(chave);
+    const mudar = (marcada) => {
+      if (marcada) marcadas.add(chave); else marcadas.delete(chave);
+      feitas.set(chaveSemana, (feitas.get(chaveSemana) ?? 0) + (marcada ? 1 : -1));
+    };
+    await gravarOtimista({
+      chave,
+      aplicar: () => mudar(marcar),
+      desfazer: () => mudar(!marcar),
+      gravar: () => marcar
+        ? supabase.from('marcacoes').upsert({ acao_id: acaoId, data: dia }, { onConflict: 'acao_id,data', ignoreDuplicates: true })
+        : supabase.from('marcacoes').delete().eq('acao_id', acaoId).eq('data', dia),
+    });
+  }
+
+  // ---------- detalhe da meta ----------
+  const SEGMENTOS = { plano: 'Plano', identidade: 'Identidade', progresso: 'Progresso' };
+  const desenharSegmento = {};   // nome -> (container, metaId)
+
+  function desenharMeta(id, segmento) {
+    const meta = metaPorId(id);
+    if (!meta) return;
+    const situacao = { ativa: textoPrazo(meta), pausada: 'Pausada', concluida: `Concluída em ${fmtDia(meta.concluida_em ?? meta.inicio)}` }[meta.status];
+    $('#aba-meta').innerHTML = `
+      <header class="topo-meta">
+        <a class="icone voltar" href="#${telaAnterior}" aria-label="Voltar">${ICONE.voltar}</a>
+        <div class="titulo">
+          ${meta.principal ? '<span class="selo-principal">Principal</span>' : ''}
+          <h1>${esc(meta.titulo)}</h1>
+          ${meta.motivo ? `<p class="motivo">${esc(meta.motivo)}</p>` : ''}
+          ${situacao ? `<span class="meta-info">${situacao}</span>` : ''}
+          ${meta.status === 'ativa' ? '' : `<div>${botaoMeta(meta, 'reativar', 'Reativar')}</div>`}
+        </div>
+        ${htmlMenuMeta(meta)}
+      </header>
+      <nav class="segmentos" aria-label="Partes da meta">${Object.entries(SEGMENTOS).map(([nome, texto]) =>
+        `<a href="#meta/${id}/${nome}"${nome === segmento ? ' aria-current="page"' : ''}>${texto}</a>`).join('')}</nav>
+      <div id="meta-corpo"></div>`;
+    desenharSegmento[segmento]?.($('#meta-corpo'), id);
+  }
+  // Trocar de segmento não vira um passo no "voltar" do navegador
+  $('#aba-meta').addEventListener('click', (e) => {
+    const link = e.target.closest('.segmentos a');
+    if (!link) return;
+    e.preventDefault();
+    trocarRota(link.getAttribute('href'));
+  });
+
+  // ---------- identidade ----------
+  // A chave liga a resposta à pergunta no banco: o texto pode mudar, a chave não
+  const PERGUNTAS = [
+    { tema: 'Fala', chave: 'fala_como', texto: 'Como essa pessoa fala?' },
+    { tema: 'Fala', chave: 'fala_palavras', texto: 'Que palavras ela usa e quais evita?' },
+    { tema: 'Fala', chave: 'fala_piadas', texto: 'Que tipo de piada ela não faz?' },
+    { tema: 'Fala', chave: 'fala_frases', texto: 'Que frases ela mais repete no dia a dia?' },
+    { tema: 'Pensamentos', chave: 'pensa_como', texto: 'Como ela pensa?' },
+    { tema: 'Pensamentos', chave: 'pensa_dominantes', texto: 'Quais pensamentos predominam na cabeça dela?' },
+    { tema: 'Pensamentos', chave: 'pensa_acordar', texto: 'O que vem à mente dela ao acordar?' },
+    { tema: 'Hábitos', chave: 'habitos_tem', texto: 'Que hábitos ela tem?' },
+    { tema: 'Hábitos', chave: 'habitos_dia', texto: 'Como é um dia comum dela?' },
+    { tema: 'Hábitos', chave: 'habitos_raros', texto: 'O que ela raramente faz?' },
+    { tema: 'Energia', chave: 'energia_como', texto: 'Como é a energia dela?' },
+    { tema: 'Energia', chave: 'energia_comporta', texto: 'Como ela se comporta?' },
+    { tema: 'Energia', chave: 'energia_sente', texto: 'Como ela se sente?' },
+    { tema: 'Dificuldades', chave: 'dificil_problemas', texto: 'Como ela reage a problemas e adversidades?' },
+    { tema: 'Dificuldades', chave: 'dificil_negativos', texto: 'Como ela lida com pensamentos e emoções negativas?' },
+  ];
+  const TEMAS = [...new Set(PERGUNTAS.map((p) => p.tema))];
+  const DICAS_TEMA = { Dificuldades: 'Seja realista. Descreva como ela reage em um dia ruim, não uma pessoa que nunca tem dias ruins.' };
+  const ESPERA_SALVAR = 1000;
+
+  let respostas = new Map();   // metaId -> { chave: texto }
+  let pendentes = new Map();   // "metaId|chave" -> { metaId, chave, texto }, ainda não gravadas
+  let timerSalvar;
+  let salvamento = null;       // gravação em andamento
+
+  function esquecerPendentes() {
+    clearTimeout(timerSalvar);
+    pendentes = new Map();
+    respostas = new Map();
+  }
+
+  let edicoesDeRespostas = 0;   // muda a cada tecla e a cada gravação
+
+  // Devolve 'ok', 'falhou' ou 'velho': a leitura que cruzou com uma edição não pode trocar o texto novo pelo antigo
+  async function carregarRespostas(metaId) {
+    const antes = edicoesDeRespostas;
+    const { data, error } = await supabase.from('respostas').select('pergunta, resposta').eq('meta_id', metaId);
+    if (error) { aviso('Não foi possível carregar as respostas: ' + motivo(error), true); return 'falhou'; }
+    if (antes !== edicoesDeRespostas || pendentes.size) return 'velho';
+    respostas.set(metaId, Object.fromEntries(data.map((r) => [r.pergunta, r.resposta])));
+    return 'ok';
+  }
+
+  const contarRespondidas = (metaId) => PERGUNTAS.filter((p) => respostas.get(metaId)?.[p.chave]?.trim()).length;
+  const textoRespondidas = (metaId) => `${contarRespondidas(metaId)} de ${PERGUNTAS.length} respondidas`;
+
+  // Todas as perguntas, ou só as de um tema (cadastro em passos)
+  function desenharPerguntas(container, metaId, tema) {
+    const dadas = respostas.get(metaId) ?? {};
+    const leitura = metaPorId(metaId)?.status !== 'ativa';
+    const campo = (p) => leitura
+      ? `<div class="campo"><span class="rotulo-campo">${p.texto}</span><p class="resposta-lida">${dadas[p.chave] ? esc(dadas[p.chave]) : 'Sem resposta'}</p></div>`
+      : `<div class="campo"><label for="p-${p.chave}">${p.texto}</label>
+          <textarea id="p-${p.chave}" rows="2" data-pergunta="${p.chave}" data-meta="${metaId}" data-foco="p-${p.chave}">${esc(dadas[p.chave] ?? '')}</textarea>
+          <div class="estado-salvo" data-estado="${p.chave}" aria-live="polite"></div></div>`;
+    container.innerHTML = `<p class="dica" data-respondidas>${textoRespondidas(metaId)}</p>
+      ${(tema ? [tema] : TEMAS).map((t) => `
+        ${tema ? '' : `<div class="grupo-titulo"><h2 class="sobretitulo">${t}</h2></div>`}
+        ${DICAS_TEMA[t] ? `<p class="dica">${DICAS_TEMA[t]}</p>` : ''}
+        <div class="perguntas">${PERGUNTAS.filter((p) => p.tema === t).map(campo).join('')}</div>`).join('')}`;
+  }
+
+  function mostrarEstadoResposta(chave, estado) {
+    const el = $(`[data-estado="${chave}"]`);
+    if (!el) return;
+    el.classList.toggle('falhou', estado === 'falhou');
+    if (estado === 'falhou') el.innerHTML = 'Não salvou. <button class="botao" type="button" data-tentar-salvar>Tentar de novo</button>';
+    else el.textContent = estado === 'salvo' ? 'Salvo' : '';
+  }
+
+  document.addEventListener('input', (e) => {
+    const { pergunta: chave, meta: metaId } = e.target.dataset;
+    if (!chave) return;
+    edicoesDeRespostas++;
+    pendentes.set(`${metaId}|${chave}`, { metaId, chave, texto: e.target.value });
+    respostas.set(metaId, { ...respostas.get(metaId), [chave]: e.target.value });
+    mostrarEstadoResposta(chave, '');
+    const contador = $('[data-respondidas]');
+    if (contador) contador.textContent = textoRespondidas(metaId);
+    clearTimeout(timerSalvar);
+    timerSalvar = setTimeout(salvarPendentes, ESPERA_SALVAR);
+  });
+  document.addEventListener('focusout', (e) => { if (e.target.dataset?.pergunta) salvarPendentes(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-tentar-salvar]')) salvarPendentes(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') salvarPendentes(); });
+  window.addEventListener('beforeunload', (e) => { if (pendentes.size) e.preventDefault(); });
+
+  // Grava o que falta e devolve se ficou tudo salvo. Uma gravação por vez, para a última palavra vencer.
+  async function salvarPendentes() {
+    clearTimeout(timerSalvar);
+    while (salvamento) await salvamento;
+    if (!pendentes.size) return true;
+    salvamento = gravarPendentes();
+    const ok = await salvamento;
+    salvamento = null;
+    return ok && (pendentes.size ? salvarPendentes() : true);
+  }
+
+  async function gravarPendentes() {
+    const lote = [...pendentes];
+    const gravados = await Promise.all(lote.map(async ([id, p]) => {
+      const { error } = p.texto.trim()
+        ? await supabase.from('respostas').upsert({ meta_id: p.metaId, pergunta: p.chave, resposta: p.texto.trim(), updated_at: new Date().toISOString() },
+          { onConflict: 'meta_id,pergunta' })
+        : await supabase.from('respostas').delete().eq('meta_id', p.metaId).eq('pergunta', p.chave);
+      const mudou = pendentes.get(id) !== p;   // a pessoa continuou digitando durante a gravação
+      if (!error && !mudou) pendentes.delete(id);
+      if (!mudou) mostrarEstadoResposta(p.chave, error ? 'falhou' : 'salvo');
+      return !error;
+    }));
+    edicoesDeRespostas++;
+    return gravados.every(Boolean);
+  }
+
+  // Antes de trocar de tela: salva; se não der, pergunta
+  async function podeSair() {
+    if (await salvarPendentes()) return true;
+    const sair = await confirmar({
+      titulo: 'Sair sem salvar?',
+      texto: 'Sua última resposta ainda não foi salva. Fique nesta tela para tentar de novo.',
+      acao: 'Sair sem salvar',
+      perigo: true,
+    });
+    if (sair) esquecerPendentes();
+    return sair;
+  }
+
+  desenharSegmento.identidade = async (container, metaId) => {
+    const montar = () => {
+      container.innerHTML = `<div data-afirmacoes></div>
+        <div class="grupo-titulo"><h2 class="sobretitulo">Nova identidade</h2></div>
+        <p class="dica">Pense na sua versão que já alcançou esta meta.</p><div data-perguntas></div>`;
+      desenharAfirmacoes(container.querySelector('[data-afirmacoes]'), metaId);
+      desenharPerguntas(container.querySelector('[data-perguntas]'), metaId);
+    };
+    if (respostas.has(metaId)) montar(); else container.innerHTML = '<p class="dica">Carregando…</p>';
+    // Busca de novo para pegar o que mudou em outro aparelho, sem trocar o que está sendo digitado
+    const resultado = await carregarRespostas(metaId);
+    if (!container.isConnected) return;
+    if (resultado === 'ok' && !editando()) montar();
+    if (resultado === 'falhou' && !respostas.has(metaId)) container.innerHTML = htmlFalha('Não foi possível carregar as respostas.', 'data-redesenhar');
+  };
+
+  // ---------- plano de ação ----------
+  const fmtDiaMes = (dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
+  const itemPlano = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-plano="${acao}" data-id="${id}">${texto}</button>`;
+
+  function menuDaAcao(acao, i, total, extras = '') {
+    return htmlMenu(`Opções de ${acao.titulo}`, itemPlano(acao.id, 'editar', 'Editar')
+      + (i > 0 ? itemPlano(acao.id, 'subir', 'Mover para cima') : '') + (i < total - 1 ? itemPlano(acao.id, 'descer', 'Mover para baixo') : '')
+      + extras + itemPlano(acao.id, 'excluir', 'Excluir', 'perigo'));
+  }
+
+  const botaoEtapa = (etapa, dia, desligado = false) => `<button class="marcar redondo" type="button" data-marcar-etapa="${etapa.id}" data-dia="${dia}" data-foco="e-${etapa.id}"
+    aria-pressed="${Boolean(etapa.concluida_em)}" aria-label="${esc(etapa.titulo)}"${desligado ? ' disabled' : ''}>${ICONE.check}</button>`;
+
+  let planoAberto = null;   // meta com a seção "Encerradas" aberta
+  document.addEventListener('toggle', (e) => {
+    const metaId = e.target.closest('[data-meta-plano]')?.dataset.metaPlano;
+    if (metaId && e.target.isConnected) planoAberto = e.target.open ? metaId : null;
+  }, true);
+
+  function desenharPlano(container, metaId) {
+    const meta = metaPorId(metaId);
+    const leitura = meta.status !== 'ativa';
+    const hoje = hojeDaMeta();
+    const segunda = segundaDe(hoje);
+    const grupos = agruparRotinas(rotinasDa(metaId), hoje);
+    const vigentes = grupos.filter((g) => !g.encerrada);
+    const encerradas = grupos.filter((g) => g.encerrada);
+    const semana = resumoSemana(rotinasDa(metaId), segunda, meta, paradasDa(metaId), feitas);
+    const etapas = etapasDa(metaId);
+
+    const linhaRotina = (g, i) => {
+      const esperadas = esperadasNaSemana(g.atual, segunda, meta, paradasDa(metaId));
+      const troca = g.futura ? `, muda para ${textoFrequencia(g.futura)} em ${fmtDiaMes(g.futura.inicio)}` : '';
+      return `<li class="linha-acao cartao"><span class="texto"><span class="nome">${esc(g.atual.titulo)}</span>
+        <span class="meta-info">${textoFrequencia(g.atual)}${troca}${esperadas && !leitura ? ` · ${feitas.get(`${g.atual.id}|${segunda}`) ?? 0} de ${esperadas} na semana` : ''}</span></span>
+        ${leitura ? '' : menuDaAcao(g.atual, i, vigentes.length, itemPlano(g.atual.id, 'encerrar', 'Encerrar'))}</li>`;
+    };
+    const linhaEncerrada = (g) => `<li class="linha-acao cartao"><span class="texto"><span class="nome">${esc(g.atual.titulo)}</span>
+      <span class="meta-info">${textoFrequencia(g.atual)} · até ${fmtDia(g.atual.fim)}</span></span>
+      ${leitura ? '' : htmlMenu(`Opções de ${g.atual.titulo}`, itemPlano(g.atual.id, 'excluir', 'Excluir', 'perigo'))}</li>`;
+    const linhaEtapa = (e, i) => {
+      const atrasada = !e.concluida_em && e.prazo && e.prazo < hoje;
+      const info = e.concluida_em ? `feita em ${fmtDiaMes(e.concluida_em)}` : e.prazo ? `${atrasada ? 'atrasada, era ' : ''}até ${fmtDiaMes(e.prazo)}` : '';
+      return `<li class="linha-acao cartao${e.concluida_em ? ' feita' : ''}">${botaoEtapa(e, hoje, leitura)}
+        <span class="texto"><span class="nome">${esc(e.titulo)}</span>${info ? `<span class="meta-info${atrasada ? ' atrasada' : ''}">${info}</span>` : ''}</span>
+        ${leitura ? '' : menuDaAcao(e, i, etapas.length)}</li>`;
+    };
+    const lista = (linhas, vazio) => linhas.length ? `<ul class="lista-acoes">${linhas.join('')}</ul>` : `<p class="dica lista-vazia">${vazio}</p>`;
+
+    container.innerHTML = `
+      <div class="grupo-titulo"><h2 class="sobretitulo">Rotinas</h2>${semana.total && !leitura ? `<span class="meta-info">Semana: ${semana.fez} de ${semana.total}</span>` : ''}</div>
+      ${lista(vigentes.map(linhaRotina), 'O que você vai repetir toda semana.')}
+      ${leitura ? '' : '<button class="botao largo" type="button" data-nova-rotina>Adicionar rotina</button>'}
+      ${encerradas.length ? `<details class="recolhida"${planoAberto === metaId ? ' open' : ''}><summary><span>Encerradas (${encerradas.length})</span>${ICONE.baixo}</summary>${lista(encerradas.map(linhaEncerrada))}</details>` : ''}
+      <div class="grupo-titulo"><h2 class="sobretitulo">Etapas</h2>${etapas.length ? `<span class="meta-info">${etapas.filter((e) => e.concluida_em).length} de ${etapas.length}</span>` : ''}</div>
+      ${lista(etapas.map(linhaEtapa), 'O que precisa ser feito uma vez só.')}
+      ${leitura ? '' : '<button class="botao largo" type="button" data-nova-etapa>Adicionar etapa</button>'}`;
+    container.dataset.metaPlano = metaId;
+  }
+  desenharSegmento.plano = desenharPlano;
+
+  const acaoPorId = (id) => acoes.find((a) => a.id === id);
+  const grupoDaRotina = (id) => agruparRotinas(rotinasDa(acaoPorId(id).meta_id), hojeDaMeta()).find((g) => g.versoes.some((v) => v.id === id));
+
+  document.addEventListener('click', (e) => {
+    const metaId = e.target.closest('[data-meta-plano]')?.dataset.metaPlano;
+    if (e.target.closest('[data-nova-rotina]')) return abrirDialogoRotina(metaId);
+    if (e.target.closest('[data-nova-etapa]')) return abrirDialogoEtapa(metaId);
+    const marcarE = e.target.closest('[data-marcar-etapa]');
+    if (marcarE && virouODia(marcarE.dataset.dia)) return;
+    if (marcarE) return alternarEtapa(marcarE.dataset.marcarEtapa, marcarE.dataset.dia);
+    const botao = e.target.closest('[data-acao-plano]');
+    const acao = botao && acaoPorId(botao.dataset.id);
+    if (!acao) return;
+    const fazer = botao.dataset.acaoPlano;
+    if (fazer === 'editar') (acao.tipo === 'rotina' ? abrirDialogoRotina : abrirDialogoEtapa)(acao.meta_id, acao.id);
+    if (fazer === 'subir') moverAcao(acao, -1);
+    if (fazer === 'descer') moverAcao(acao, 1);
+    if (fazer === 'encerrar') encerrarRotina(acao.id);
+    if (fazer === 'excluir') excluirAcao(acao);
+  });
+
+  // Grava a posição igual ao índice. Cada grupo é uma lista de ids que ficam juntos (versões de uma rotina).
+  async function reordenar(tabela, grupos) {
+    const respostasBanco = await Promise.all(grupos.map((ids, i) => supabase.from(tabela).update({ posicao: i }).in('id', ids)));
+    const erro = respostasBanco.find((r) => r.error)?.error;
+    if (erro) aviso('Não foi possível mudar a ordem: ' + motivo(erro), true);
+    await recarregar();
+  }
+  function trocarDeLugar(lista, i, sentido) {
+    const nova = [...lista];
+    [nova[i], nova[i + sentido]] = [nova[i + sentido], nova[i]];
+    return nova;
+  }
+
+  function moverAcao(acao, sentido) {
+    const grupos = acao.tipo === 'rotina'
+      ? agruparRotinas(rotinasDa(acao.meta_id), hojeDaMeta()).filter((g) => !g.encerrada).map((g) => g.versoes.map((v) => v.id))
+      : etapasDa(acao.meta_id).map((e) => [e.id]);
+    reordenar('acoes', trocarDeLugar(grupos, grupos.findIndex((ids) => ids.includes(acao.id)), sentido));
+  }
+
+  // Alteração que confere se a linha ainda existe: sem isso, editar algo já excluído pareceria ter salvado
+  async function alterar(tabela, ids, dados) {
+    const { data, error } = await supabase.from(tabela).update(dados).in('id', ids).select('id');
+    return { error: error ?? (data.length ? null : { code: 'PGRST116', message: NAO_EXISTE }) };
+  }
+
+  const proximaPosicao = (lista) => Math.max(-1, ...lista.map((x) => x.posicao)) + 1;
+
+  let rotinaEmEdicao = null;   // { metaId, id } — id vazio para rotina nova
+  function mudarModo(modo) {
+    $$('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+    $('#modo-vezes').hidden = modo !== 'vezes';
+    $('#modo-dias').hidden = modo !== 'dias';
+  }
+  $$('[data-modo]').forEach((b) => b.addEventListener('click', () => mudarModo(b.dataset.modo)));
+  $$('[data-dia-semana]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+
+  function abrirDialogoRotina(metaId, id) {
+    const grupo = id ? grupoDaRotina(id) : null;
+    const vale = grupo?.futura ?? grupo?.atual;   // com troca pendente, o formulário mostra a frequência nova
+    rotinaEmEdicao = { metaId, id };
+    $('#titulo-dialogo-rotina').textContent = id ? 'Editar rotina' : 'Nova rotina';
+    $('#rotina-titulo').value = vale?.titulo ?? '';
+    $('#rotina-vezes').value = String(vale?.vezes_semana ?? 3);
+    $$('[data-dia-semana]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(vale?.dias_semana?.includes(Number(b.dataset.diaSemana))))));
+    mudarModo(vale?.dias_semana ? 'dias' : 'vezes');
+    $('#dica-rotina').hidden = !id;
+    mostrarErroDialogo('#erro-rotina');
+    $('#dialogo-rotina').showModal();
+  }
+
+  const mesmaFrequencia = (a, b) => a.vezes_semana === b.vezes_semana && String(a.dias_semana ?? '') === String(b.dias_semana ?? '');
+
+  $('#salvar-rotina').addEventListener('click', async (e) => {
+    const titulo = $('#rotina-titulo').value.trim();
+    const porDias = !$('#modo-dias').hidden;
+    const dias = [...$$('[data-dia-semana][aria-pressed="true"]')].map((b) => Number(b.dataset.diaSemana));
+    if (!titulo) return mostrarErroDialogo('#erro-rotina', 'Escreva o título da rotina.');
+    if (porDias && !dias.length) return mostrarErroDialogo('#erro-rotina', 'Escolha pelo menos um dia.');
+    const frequencia = { dias_semana: porDias ? dias : null, vezes_semana: porDias ? null : Number($('#rotina-vezes').value) };
+    const { metaId, id } = rotinaEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error, msg } = id ? await alterarRotina(grupoDaRotina(id), titulo, frequencia) : await supabase.from('acoes').insert({
+      meta_id: metaId, tipo: 'rotina', titulo, ...frequencia, inicio: hojeDaMeta(), posicao: proximaPosicao(rotinasDa(metaId)) });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-rotina', 'Não foi possível salvar: ' + motivo(error));
+    $('#dialogo-rotina').close();
+    await recarregar();
+    aviso(msg ?? (id ? 'Rotina salva!' : 'Rotina criada!'));
+  });
+
+  // O título muda em todas as versões; a frequência, só a partir da próxima segunda (função do banco)
+  async function alterarRotina(grupo, titulo, frequencia) {
+    const { atual, futura, versoes } = grupo;
+    if (titulo !== atual.titulo) {
+      const { error } = await alterar('acoes', versoes.map((v) => v.id), { titulo });
+      if (error) return { error };
+    }
+    if (mesmaFrequencia(frequencia, futura ?? atual)) return {};
+    if (futura && mesmaFrequencia(frequencia, atual)) {   // desistiu da troca: volta a valer a frequência atual
+      const { error } = await supabase.from('acoes').delete().eq('id', futura.id);
+      if (error) return { error };
+      return supabase.from('acoes').update({ fim: null }).eq('id', atual.id);
+    }
+    const alvo = futura ?? atual;
+    const { data, error } = await supabase.rpc('trocar_frequencia', { p_acao_id: alvo.id, p_dias: frequencia.dias_semana, p_vezes: frequencia.vezes_semana, p_hoje: hojeDaMeta() });
+    if (error) return { error };
+    if (data === atual.id) return {};
+    return { msg: `A nova frequência vale a partir de ${fmtDiaMes(futura?.inicio ?? somarDias(segundaDe(hojeDaMeta()), 7))}.` };
+  }
+
+  async function encerrarRotina(id) {
+    const { atual, futura } = grupoDaRotina(id);
+    if (futura) {
+      const { error } = await supabase.from('acoes').delete().eq('id', futura.id);
+      if (error) return aviso('Não foi possível encerrar: ' + motivo(error), true);
+    }
+    const { error } = await supabase.from('acoes').update({ fim: hojeDaMeta() }).eq('id', atual.id);
+    if (error) aviso('Não foi possível encerrar: ' + motivo(error), true); else aviso('Rotina encerrada.');
+    await recarregar();
+  }
+
+  async function excluirAcao(acao) {
+    const rotina = acao.tipo === 'rotina';
+    if (!await confirmar({
+      titulo: rotina ? 'Excluir esta rotina?' : 'Excluir esta etapa?',
+      texto: rotina ? 'Excluir apaga também as marcações. Para parar e guardar o histórico, use Encerrar.' : 'Não dá para desfazer.',
+      acao: 'Excluir',
+      perigo: true,
+    })) return;
+    const ids = rotina ? grupoDaRotina(acao.id).versoes.map((v) => v.id) : [acao.id];
+    const { error } = await supabase.from('acoes').delete().in('id', ids);
+    if (error) aviso('Não foi possível excluir: ' + motivo(error), true); else aviso(rotina ? 'Rotina excluída.' : 'Etapa excluída.');
+    await recarregar();
+  }
+
+  let etapaEmEdicao = null;   // { metaId, id }
+  function abrirDialogoEtapa(metaId, id) {
+    const etapa = id ? acaoPorId(id) : null;
+    etapaEmEdicao = { metaId, id };
+    $('#titulo-dialogo-etapa').textContent = id ? 'Editar etapa' : 'Nova etapa';
+    $('#etapa-titulo').value = etapa?.titulo ?? '';
+    $('#etapa-prazo').value = etapa?.prazo ?? '';
+    mostrarErroDialogo('#erro-etapa');
+    $('#dialogo-etapa').showModal();
+  }
+  $('#salvar-etapa').addEventListener('click', async (e) => {
+    const dados = { titulo: $('#etapa-titulo').value.trim(), prazo: $('#etapa-prazo').value || null };
+    if (!dados.titulo) return mostrarErroDialogo('#erro-etapa', 'Escreva o título da etapa.');
+    const { metaId, id } = etapaEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error } = id ? await alterar('acoes', [id], dados)
+      : await supabase.from('acoes').insert({ ...dados, meta_id: metaId, tipo: 'etapa', posicao: proximaPosicao(etapasDa(metaId)) });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-etapa', 'Não foi possível salvar: ' + motivo(error));
+    $('#dialogo-etapa').close();
+    await recarregar();
+    aviso(id ? 'Etapa salva!' : 'Etapa criada!');
+  });
+
+  async function alternarEtapa(etapaId, dia) {
+    const etapa = acaoPorId(etapaId);
+    if (!etapa) return;
+    const antes = etapa.concluida_em;
+    const depois = antes ? null : dia;
+    await gravarOtimista({
+      chave: `etapa|${etapaId}`,
+      aplicar: () => { etapa.concluida_em = depois; },
+      desfazer: () => { etapa.concluida_em = antes; },
+      gravar: () => alterar('acoes', [etapaId], { concluida_em: depois }),
+    });
+  }
+
+  // ---------- afirmações ----------
+  const afirmacaoPorId = (id) => [...afirmacoes.values()].flat().find((a) => a.id === id);
+
+  function desenharAfirmacoes(container, metaId) {
+    const lista = afirmacoes.get(metaId) ?? [];
+    const leitura = metaPorId(metaId).status !== 'ativa';
+    const item = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-afirmacao="${acao}" data-id="${id}">${texto}</button>`;
+    container.innerHTML = `
+      <div class="grupo-titulo"><h2 class="sobretitulo">Afirmações</h2>
+        <span class="meta-info">${plural(lista.length, 'afirmação', 'afirmações')}${lista.length < 10 ? '; sugestão de 10 a 15' : ''}</span></div>
+      ${lista.length ? `<ul class="lista-acoes">${lista.map((a, i) => `<li class="linha-acao linha-afirmacao cartao"><span class="texto"><span class="nome">${esc(a.texto)}</span></span>
+        ${leitura ? '' : htmlMenu('Opções da afirmação', item(a.id, 'editar', 'Editar') + (i ? item(a.id, 'subir', 'Mover para cima') : '')
+          + (i < lista.length - 1 ? item(a.id, 'descer', 'Mover para baixo') : '') + item(a.id, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul>` : ''}
+      ${leitura ? '' : `<form class="nova-afirmacao" data-form-afirmacao="${metaId}">
+        <input id="nova-afirmacao" type="text" value="${esc(rascunhos.get(metaId) ?? '')}" data-rascunho="${metaId}" autocomplete="off" placeholder="Eu cuido da minha saúde todos os dias" aria-label="Nova afirmação" data-foco="nova-afirmacao">
+        <button class="botao" type="submit">Adicionar</button></form>`}`;
+  }
+
+  // O que está digitado em "Nova afirmação" fica guardado: a tela pode ser redesenhada enquanto a pessoa escreve
+  let rascunhos = new Map();   // metaId -> texto
+  document.addEventListener('input', (e) => { if (e.target.dataset.rascunho) rascunhos.set(e.target.dataset.rascunho, e.target.value); });
+  function mudarRascunho(metaId, texto) {
+    rascunhos.set(metaId, texto);
+    const campo = $(`[data-rascunho="${metaId}"]`);
+    if (campo) campo.value = texto;
+  }
+
+  // Uma por vez, na ordem em que foram escritas. Devolve false só se alguma gravação falhar.
+  let filaDeAfirmacoes = Promise.resolve(true);
+  function adicionarAfirmacao(metaId) {
+    const texto = (rascunhos.get(metaId) ?? '').trim();
+    if (!texto) return filaDeAfirmacoes;
+    mudarRascunho(metaId, '');   // o campo fica livre para a próxima
+    filaDeAfirmacoes = filaDeAfirmacoes.then(() => gravarAfirmacao(metaId, texto));
+    return filaDeAfirmacoes;
+  }
+  async function gravarAfirmacao(metaId, texto) {
+    const usuario = usuarioAtual;
+    const { error } = await supabase.from('afirmacoes').insert({ meta_id: metaId, texto, posicao: proximaPosicao(afirmacoes.get(metaId) ?? []) });
+    if (usuario !== usuarioAtual) return false;
+    if (error) {
+      mudarRascunho(metaId, `${texto} ${rascunhos.get(metaId) ?? ''}`.trim());
+      aviso('Não foi possível salvar a afirmação: ' + motivo(error), true);
+      return false;
+    }
+    await recarregar();
+    return true;
+  }
+  document.addEventListener('submit', (e) => {
+    const metaId = e.target.dataset.formAfirmacao;
+    if (!metaId) return;
+    e.preventDefault();
+    adicionarAfirmacao(metaId);
+  });
+
+  let afirmacaoEmEdicao = null;
+  document.addEventListener('click', async (e) => {
+    const botao = e.target.closest('[data-acao-afirmacao]');
+    const afirmacao = botao && afirmacaoPorId(botao.dataset.id);
+    if (!afirmacao) return;
+    const fazer = botao.dataset.acaoAfirmacao;
+    if (fazer === 'subir' || fazer === 'descer') {
+      const ids = afirmacoes.get(afirmacao.meta_id).map((a) => a.id);
+      reordenar('afirmacoes', trocarDeLugar(ids, ids.indexOf(afirmacao.id), fazer === 'subir' ? -1 : 1).map((id) => [id]));
+    }
+    if (fazer === 'editar') {
+      afirmacaoEmEdicao = afirmacao.id;
+      $('#afirmacao-texto').value = afirmacao.texto;
+      mostrarErroDialogo('#erro-afirmacao');
+      $('#dialogo-afirmacao').showModal();
+    }
+    if (fazer === 'excluir' && await confirmar({ titulo: 'Excluir esta afirmação?', texto: afirmacao.texto, acao: 'Excluir', perigo: true })) {
+      const { error } = await supabase.from('afirmacoes').delete().eq('id', afirmacao.id);
+      if (error) aviso('Não foi possível excluir: ' + motivo(error), true);
+      await recarregar();
+    }
+  });
+  $('#salvar-afirmacao').addEventListener('click', async () => {
+    const texto = $('#afirmacao-texto').value.trim();
+    if (!texto) return mostrarErroDialogo('#erro-afirmacao', 'Escreva a afirmação.');
+    const { error } = await alterar('afirmacoes', [afirmacaoEmEdicao], { texto });
+    if (error) return mostrarErroDialogo('#erro-afirmacao', 'Não foi possível salvar: ' + motivo(error));
+    $('#dialogo-afirmacao').close();
+    await recarregar();
+  });
+
+  function htmlCheckin(meta) {
+    const lista = afirmacoes.get(meta.id) ?? [];
+    const hoje = hojeDaMeta();
+    const dias = sequencia(checkins, hoje);
+    const seguidos = dias ? plural(dias, 'dia seguido', 'dias seguidos') : '';
+    if (checkins.has(hoje)) {
+      return `<section id="checkin" class="checkin cartao feito"><span>${ICONE.check}Relido hoje</span><span>${seguidos}</span></section>`;
+    }
+    if (!lista.length) {
+      return `<section id="checkin" class="convite cartao"><p><b>Escreva suas afirmações.</b> Reler todo dia mantém a meta por perto.</p>
+        <a class="botao" href="#meta/${meta.id}/identidade">Escrever afirmações</a></section>`;
+    }
+    return `<section id="checkin" class="checkin cartao">
+      <div class="topo-linha"><h2 class="sobretitulo">Minhas afirmações</h2><span class="meta-info">${seguidos}</span></div>
+      <ul>${lista.map((a) => `<li>${esc(a.texto)}</li>`).join('')}</ul>
+      <button class="botao largo" type="button" data-checkin>Reli hoje</button></section>`;
+  }
+  $('#hoje-corpo').addEventListener('click', (e) => { if (e.target.closest('[data-checkin]')) fazerCheckin(); });
+
+  async function fazerCheckin() {
+    const dia = hojeDaMeta();
+    const metaId = metaPrincipal().id;
+    await gravarOtimista({
+      chave: `checkin|${dia}`,
+      aplicar: () => checkins.add(dia),
+      desfazer: () => checkins.delete(dia),
+      gravar: () => supabase.from('checkins').upsert({ data: dia, meta_id: metaId }, { onConflict: 'user_id,data', ignoreDuplicates: true }),
+    });
+  }
+
+  // ---------- progresso ----------
+  let anotacoes = new Map();   // metaId -> lista, da mais recente para a mais antiga
+  const SEMANAS_NO_GRAFICO = 12;
+
+  // As marcações vêm somadas por semana: uma linha por dia passaria do limite de 1000 linhas do banco
+  async function carregarProgresso(metaId) {
+    const usuario = usuarioAtual;
+    const [semanas, notas] = await Promise.all([
+      buscarTudo(() => supabase.from('marcacoes_semana').select('acao_id, semana, feitas').eq('meta_id', metaId).order('semana').order('acao_id')),
+      buscarTudo(() => supabase.from('anotacoes').select('id, meta_id, data, texto').eq('meta_id', metaId)
+        .order('data', { ascending: false }).order('created_at', { ascending: false }).order('id')),
+    ]);
+    if (usuario !== usuarioAtual) return false;
+    const erro = semanas.error ?? notas.error;
+    if (erro) { aviso('Não foi possível carregar o progresso: ' + motivo(erro), true); return false; }
+    historico.set(metaId, semanas.data);
+    anotacoes.set(metaId, notas.data);
+    return true;
+  }
+
+  // Semanas recentes vêm das marcações (mudam na hora); as anteriores, do histórico somado no banco
+  const feitasDa = (metaId) => new Map([
+    ...(historico.get(metaId) ?? []).filter((s) => s.semana < feitasDesde).map((s) => [`${s.acao_id}|${s.semana}`, s.feitas]),
+    ...feitas,
+  ]);
+
+  desenharSegmento.progresso = async (container, metaId) => {
+    if (historico.has(metaId)) desenharProgresso(container, metaId); else container.innerHTML = '<p class="dica">Carregando…</p>';
+    const ok = await carregarProgresso(metaId);
+    if (!container.isConnected) return;
+    if (ok) desenharProgresso(container, metaId);
+    else if (!historico.has(metaId)) container.innerHTML = htmlFalha('Não foi possível carregar o progresso.', 'data-redesenhar');
+  };
+
+  // Semanas fechadas que tinham algo previsto, da mais antiga para a mais recente
+  function semanasFechadas(metaId) {
+    const meta = metaPorId(metaId);
+    const rotinas = rotinasDa(metaId);
+    const atual = segundaDe(hojeDaMeta());
+    const somas = feitasDa(metaId);
+    return Array.from({ length: SEMANAS_NO_GRAFICO }, (_, i) => somarDias(atual, -7 * (SEMANAS_NO_GRAFICO - i)))
+      .map((segunda) => ({ segunda, ...resumoSemana(rotinas, segunda, meta, paradasDa(metaId), somas) }))
+      .filter((s) => s.total)
+      .map((s) => ({ segunda: s.segunda, pct: Math.round(100 * s.fez / s.total), fez: s.fez, total: s.total }));
+  }
+
+  const L = 340;   // largura dos gráficos; o SVG acompanha a largura da tela
+
+  function graficoSemanas(semanas) {
+    const [topo, altura] = [20, 90];
+    const passo = L / SEMANAS_NO_GRAFICO;
+    const largura = passo - 8;
+    const inicio = L - passo * semanas.length;   // encostado à direita: a última barra é a semana passada
+    const barras = semanas.map((s, i) => {
+      const x = inicio + i * passo + 4;
+      const h = s.pct ? Math.max(4, altura * s.pct / 100) : 0;
+      return `<g><title>Semana de ${fmtDiaMes(s.segunda)}: ${s.fez} de ${s.total} (${s.pct}%)</title>
+        <rect class="fundo-barra" x="${x}" y="${topo}" width="${largura}" height="${altura}" rx="4"/>
+        <rect class="barra-feita" x="${x}" y="${topo + altura - h}" width="${largura}" height="${h}" rx="4"/>
+        <text class="valor-grafico" x="${x + largura / 2}" y="${topo - 6}" text-anchor="middle">${s.pct}</text></g>`;
+    }).join('');
+    const rotulo = (i, ancora, x) => `<text x="${x}" y="${topo + altura + 16}" text-anchor="${ancora}">${fmtDiaMes(semanas[i].segunda)}</text>`;
+    const media = Math.round(semanas.reduce((n, s) => n + s.pct, 0) / semanas.length);
+    return `<svg class="grafico" viewBox="0 0 ${L} ${topo + altura + 22}" role="img"
+      aria-label="Ações cumpridas nas últimas ${plural(semanas.length, 'semana fechada', 'semanas fechadas')}: média de ${media}%, ${semanas.at(-1).pct}% na semana passada">
+      ${barras}${semanas.length > 1 ? rotulo(0, 'start', inicio + 4) : ''}${rotulo(semanas.length - 1, 'end', L - 4)}</svg>`;
+  }
+
+  // pontos: [{ data, valor }] em ordem de data, pelo menos dois
+  function graficoMedicoes(pontos, alvo, unidade) {
+    const [topo, altura, margem] = [22, 110, 10];
+    const valores = [...pontos.map((p) => p.valor), alvo];
+    const [min, max] = [Math.min(...valores), Math.max(...valores)];
+    const [de, ate] = [pontos[0].data, pontos.at(-1).data];
+    const x = (data) => margem + (L - 2 * margem) * diffDias(de, data) / diffDias(de, ate);
+    const y = (valor) => topo + altura * (max - valor) / ((max - min) || 1);
+    const ultimo = pontos.at(-1);
+    const yUltimo = y(ultimo.valor);
+    const texto = (v) => `${fmtNumero(v)} ${esc(unidade)}`;
+    // O rótulo do alvo foge do lado em que a linha dele encosta no último valor
+    const yAlvo = y(alvo) + (alvo >= ultimo.valor ? -7 : 16);
+    return `<svg class="grafico" viewBox="0 0 ${L} ${topo + altura + 40}" role="img"
+      aria-label="Medições de ${fmtDia(de)} a ${fmtDia(ate)}: de ${texto(pontos[0].valor)} para ${texto(ultimo.valor)}; alvo de ${texto(alvo)}">
+      <line class="alvo" x1="0" x2="${L}" y1="${y(alvo)}" y2="${y(alvo)}"/>
+      <text x="0" y="${yAlvo}">alvo ${texto(alvo)}</text>
+      <polyline class="linha" points="${pontos.map((p) => `${x(p.data)},${y(p.valor)}`).join(' ')}"/>
+      ${pontos.map((p) => `<g><title>${fmtDia(p.data)}: ${texto(p.valor)}</title><circle class="ponto" cx="${x(p.data)}" cy="${y(p.valor)}" r="${pontos.length > 40 ? 3 : 5}"/>
+        <circle class="area-toque" cx="${x(p.data)}" cy="${y(p.valor)}" r="14"/></g>`).join('')}
+      <text class="valor-grafico" x="${L}" y="${yUltimo + (alvo >= ultimo.valor ? 20 : -10)}" text-anchor="end">${texto(ultimo.valor)}</text>
+      <text x="0" y="${topo + altura + 36}">${fmtDiaMes(de)}</text><text x="${L}" y="${topo + altura + 36}" text-anchor="end">${fmtDiaMes(ate)}</text></svg>`;
+  }
+
+  let historicoAberto = null;   // meta com o histórico de medições aberto
+  document.addEventListener('toggle', (e) => {
+    if (e.target.id === 'medicoes' && e.target.isConnected) historicoAberto = e.target.open ? e.target.dataset.meta : null;
+  }, true);
+
+  function htmlNumero(meta, leitura) {
+    const lista = medicoes.get(meta.id) ?? [];
+    const item = (data, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-medicao="${acao}" data-meta="${meta.id}" data-dia="${data}">${texto}</button>`;
+    return `<div class="grupo-titulo"><h2 class="sobretitulo">Número</h2><span class="meta-info">de ${fmtNumero(meta.valor_inicial)} para ${fmtNumero(meta.valor_alvo)} ${esc(meta.unidade)}</span></div>
+      <div class="bloco-numero cartao"><div class="topo-linha"><span class="valor">${fmtNumero(valorAtual(meta))} ${esc(meta.unidade)}</span>
+        <span class="valor">${progressoNumero(meta.valor_inicial, valorAtual(meta), meta.valor_alvo)}%</span></div>${htmlBarraNumero(meta)}
+        ${lista.length > 1 ? graficoMedicoes(lista, meta.valor_alvo, meta.unidade) : ''}
+        ${leitura ? '' : `<button class="botao largo" type="button" data-nova-medicao="${meta.id}">Registrar medição</button>`}</div>
+      ${lista.length ? `<details id="medicoes" class="recolhida" data-meta="${meta.id}"${historicoAberto === meta.id ? ' open' : ''}><summary><span>Histórico (${lista.length})</span>${ICONE.baixo}</summary>
+        <ul class="lista-acoes">${[...lista].reverse().map((m) => `<li class="linha-acao cartao"><span class="texto"><span class="nome">${fmtNumero(m.valor)} ${esc(meta.unidade)}</span>
+          <span class="meta-info">${fmtDia(m.data)}</span></span>${leitura ? '' : htmlMenu(`Opções da medição de ${fmtDia(m.data)}`, item(m.data, 'editar', 'Editar') + item(m.data, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+
+  function desenharProgresso(container, metaId) {
+    const meta = metaPorId(metaId);
+    if (!meta) return;
+    const leitura = meta.status !== 'ativa';
+    const hoje = hojeDaMeta();
+    const rotinas = rotinasDa(metaId);
+    const etapas = etapasDa(metaId);
+    const semana = resumoSemana(rotinas, segundaDe(hoje), meta, paradasDa(metaId), feitas);
+    const media = constancia(rotinas, hoje, meta, paradasDa(metaId), feitasDa(metaId));
+    const { passaram } = tempoDaMeta(meta, meta.concluida_em ?? hoje);   // na meta concluída, o tempo parou
+    const fechadas = semanasFechadas(metaId);
+    const stat = (rotulo, valor, nota = '') => `<div class="stat"><span>${rotulo}</span><b>${valor}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
+    const notas = anotacoes.get(metaId) ?? [];
+    const itemNota = (id, acao, texto, classe = '') => `<button class="botao ${classe}" type="button" data-acao-anotacao="${acao}" data-meta="${metaId}" data-id="${id}">${texto}</button>`;
+
+    container.innerHTML = `
+      <div class="resumo">
+        ${stat('Semana', semana.total ? `${semana.fez} de ${semana.total}` : '–')}
+        ${stat('Constância', media === null ? '–' : `${media}%`, media === null && semana.total ? 'Primeira semana em andamento' : '')}
+        ${stat('Etapas', etapas.length ? `${etapas.filter((e) => e.concluida_em).length} de ${etapas.length}` : '–')}
+        ${stat('Tempo', meta.prazo ? `${passaram} de ${diffDias(meta.inicio, meta.prazo)}` : passaram, passaram === 1 && !meta.prazo ? 'dia' : 'dias')}
+      </div>
+      ${htmlDecisoes(meta)}
+      ${fechadas.length ? `<div class="caixa-grafico cartao"><h3>Ações cumpridas por semana (%)</h3>${graficoSemanas(fechadas)}</div>` : ''}
+      ${meta.unidade ? htmlNumero(meta, leitura) : ''}
+      <div class="grupo-titulo"><h2 class="sobretitulo">Anotações</h2></div>
+      ${leitura ? '' : `<button class="botao largo" type="button" data-nova-anotacao="${metaId}">Escrever anotação</button>`}
+      ${notas.length ? `<ul class="lista-acoes notas">${notas.map((n) => `<li class="linha-acao anotacao cartao"><span class="texto"><span class="meta-info">${fmtDia(n.data)}</span>
+        <span class="nota-texto">${esc(n.texto)}</span></span>${leitura ? '' : htmlMenu(`Opções da anotação de ${fmtDia(n.data)}`, itemNota(n.id, 'editar', 'Editar') + itemNota(n.id, 'excluir', 'Excluir', 'perigo'))}</li>`).join('')}</ul>` : leitura ? '<p class="dica">Nenhuma anotação.</p>' : ''}`;
+  }
+
+  // Data de medição ou anotação: precisa existir e não pode ser no futuro
+  const erroNaData = (data) => !data ? 'Escolha a data.' : data > hojeDaMeta() ? 'A data não pode ser no futuro.' : null;
+
+  let medicaoEmEdicao = null;   // { metaId, data } — data só ao editar
+  function abrirDialogoMedicao(metaId, data) {
+    medicaoEmEdicao = { metaId, data };
+    const meta = metaPorId(metaId);
+    $('#titulo-dialogo-medicao').textContent = data ? 'Editar medição' : 'Registrar medição';
+    $('#rotulo-medicao').textContent = `Valor (${meta.unidade})`;
+    $('#medicao-valor').value = data ? fmtNumero(medicoes.get(metaId).find((m) => m.data === data).valor) : '';
+    $('#medicao-data').value = data ?? hojeDaMeta();
+    mostrarErroDialogo('#erro-medicao');
+    $('#dialogo-medicao').showModal();
+  }
+  $('#salvar-medicao').addEventListener('click', async (e) => {
+    const valor = lerNumero($('#medicao-valor').value);
+    const data = $('#medicao-data').value;
+    if (valor === null) return mostrarErroDialogo('#erro-medicao', 'O valor precisa ser um número, como 86,5.');
+    if (erroNaData(data)) return mostrarErroDialogo('#erro-medicao', erroNaData(data));
+    const { metaId, data: antiga } = medicaoEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    let { error } = await supabase.from('medicoes').upsert({ meta_id: metaId, data, valor }, { onConflict: 'meta_id,data' });
+    if (!error && antiga && antiga !== data) ({ error } = await supabase.from('medicoes').delete().eq('meta_id', metaId).eq('data', antiga));
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-medicao', 'Não foi possível salvar: ' + motivo(error));
+    $('#dialogo-medicao').close();
+    await recarregar();
+    aviso('Medição salva!');
+  });
+
+  let anotacaoEmEdicao = null;   // { metaId, id }
+  function abrirDialogoAnotacao(metaId, id) {
+    const nota = id ? anotacoes.get(metaId).find((n) => n.id === id) : null;
+    anotacaoEmEdicao = { metaId, id };
+    $('#titulo-dialogo-anotacao').textContent = id ? 'Editar anotação' : 'Escrever anotação';
+    $('#anotacao-texto').value = nota?.texto ?? '';
+    $('#anotacao-data').value = nota?.data ?? hojeDaMeta();
+    mostrarErroDialogo('#erro-anotacao');
+    $('#dialogo-anotacao').showModal();
+  }
+  $('#salvar-anotacao').addEventListener('click', async (e) => {
+    const dados = { texto: $('#anotacao-texto').value.trim(), data: $('#anotacao-data').value };
+    if (!dados.texto) return mostrarErroDialogo('#erro-anotacao', 'Escreva a anotação.');
+    if (erroNaData(dados.data)) return mostrarErroDialogo('#erro-anotacao', erroNaData(dados.data));
+    const { metaId, id } = anotacaoEmEdicao;
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    const { error } = id ? await alterar('anotacoes', [id], dados)
+      : await supabase.from('anotacoes').insert({ ...dados, meta_id: metaId });
+    botao.disabled = false;
+    if (error) return mostrarErroDialogo('#erro-anotacao', 'Não foi possível salvar: ' + motivo(error));
+    $('#dialogo-anotacao').close();
+    await recarregar();
+    aviso('Anotação salva!');
+  });
+
+  document.addEventListener('click', async (e) => {
+    const novaMedicao = e.target.closest('[data-nova-medicao]');
+    if (novaMedicao) abrirDialogoMedicao(novaMedicao.dataset.novaMedicao);
+    const novaAnotacao = e.target.closest('[data-nova-anotacao]');
+    if (novaAnotacao) abrirDialogoAnotacao(novaAnotacao.dataset.novaAnotacao);
+    const medicao = e.target.closest('[data-acao-medicao]')?.dataset;
+    if (medicao?.acaoMedicao === 'editar') abrirDialogoMedicao(medicao.meta, medicao.dia);
+    if (medicao?.acaoMedicao === 'excluir') excluirRegistro('Excluir esta medição?', () => supabase.from('medicoes').delete().eq('meta_id', medicao.meta).eq('data', medicao.dia));
+    const nota = e.target.closest('[data-acao-anotacao]')?.dataset;
+    if (nota?.acaoAnotacao === 'editar') abrirDialogoAnotacao(nota.meta, nota.id);
+    if (nota?.acaoAnotacao === 'excluir') excluirRegistro('Excluir esta anotação?', () => supabase.from('anotacoes').delete().eq('id', nota.id));
+  });
+  async function excluirRegistro(titulo, apagar) {
+    if (!await confirmar({ titulo, texto: 'Não dá para desfazer.', acao: 'Excluir', perigo: true })) return;
+    const { error } = await apagar();
+    if (error) aviso('Não foi possível excluir: ' + motivo(error), true); else aviso('Excluído.');
+    await recarregar();
+  }
+
+  // ---------- cadastro ----------
+  let cadastro = null;   // { metaId, passo, parte } enquanto os passos estão abertos
+  // Cada passo tem uma ou mais partes (telas). O passo 1 é o diálogo da meta.
+  const PASSOS = {   // cada passo: partes, titulo(parte), dica, desenhar(container, metaId, parte)
+    2: { partes: TEMAS.length, titulo: (parte) => `Nova identidade: ${TEMAS[parte].toLowerCase()}`,
+      dica: 'Pense na sua versão que já alcançou esta meta. Responda o que vier; dá para completar depois.',
+      desenhar: (container, metaId, parte) => desenharPerguntas(container, metaId, TEMAS[parte]) },
+    3: { partes: 1, titulo: () => 'Plano de ação',
+      dica: 'O que depende de você? Rotinas se repetem toda semana; etapas são feitas uma vez.', desenhar: desenharPlano },
+    4: { partes: 1, titulo: () => 'Afirmações',
+      dica: 'Frases curtas que resumem essa sua versão, para reler todo dia. Uma por vez.', desenhar: desenharPassoAfirmacoes },
+  };
+
+  // As respostas do passo 2 ficam à vista para inspirar as afirmações
+  function desenharPassoAfirmacoes(container, metaId) {
+    const dadas = PERGUNTAS.filter((p) => respostas.get(metaId)?.[p.chave]?.trim());
+    const { aberta } = cadastro;
+    container.innerHTML = `<div data-afirmacoes></div>${dadas.length ? `<details class="recolhida"${aberta ? ' open' : ''}>
+      <summary><span>Suas respostas (${dadas.length})</span>${ICONE.baixo}</summary>
+      <div class="perguntas">${dadas.map((p) => `<div><span class="rotulo-campo">${p.texto}</span><p class="resposta-lida">${esc(respostas.get(metaId)[p.chave])}</p></div>`).join('')}</div></details>` : ''}`;
+    desenharAfirmacoes(container.querySelector('[data-afirmacoes]'), metaId);
+  }
+
+  async function iniciarCadastro(metaId) {
+    respostas.set(metaId, {});
+    cadastro = { metaId, passo: 2, parte: 0 };
+    irPara(`#meta/${metaId}/identidade`);
+  }
+
+  function desenharCadastro() {
+    const { metaId, passo, parte } = cadastro;
+    cadastro.aberta = Boolean($('#aba-cadastro details[open]'));   // lido antes de redesenhar
+    const tela = PASSOS[passo];
+    $('#aba-cadastro').innerHTML = `
+      <header class="cadastro-topo">
+        <span class="sobretitulo">Passo ${passo} de 4</span>
+        <h1>${tela.titulo(parte)}</h1>
+        <p class="dica">${tela.dica}</p>
+      </header>
+      <div id="cadastro-corpo"></div>
+      <div class="cadastro-acoes">
+        ${passo > 2 || parte ? '<button id="cadastro-voltar" class="botao" type="button">Voltar</button>' : ''}
+        <button id="cadastro-continuar" class="botao primario" type="button">${PASSOS[passo + 1] ? 'Continuar' : 'Concluir cadastro'}</button>
+        <button id="cadastro-depois" class="botao depois" type="button">Continuar depois</button>
+      </div>`;
+    tela.desenhar($('#cadastro-corpo'), metaId, parte);
+  }
+
+  // Salva o que falta antes de sair do passo; devolve se dá para seguir. Um toque por vez.
+  let saindoDoPasso = false;
+  async function terminarPasso() {
+    if (saindoDoPasso) return false;
+    saindoDoPasso = true;
+    const { metaId } = cadastro;
+    const ok = await podeSair() && await adicionarAfirmacao(metaId);
+    saindoDoPasso = false;
+    return ok && cadastro?.metaId === metaId;   // a pessoa pode ter ido para outra tela enquanto salvava
+  }
+
+  async function mudarPasso(sentido) {
+    if (!await terminarPasso()) return;
+    let { passo, parte } = cadastro;
+    parte += sentido;
+    if (parte < 0) { passo--; parte = PASSOS[passo].partes - 1; }
+    if (parte >= PASSOS[passo].partes) { passo++; parte = 0; }
+    if (!PASSOS[passo]) return encerrarCadastro();
+    cadastro = { ...cadastro, passo, parte };
+    desenharCadastro();
+    window.scrollTo(0, 0);
+  }
+
+  // Ao terminar, a principal leva para Hoje; as outras, ou quem deixou para depois, para o detalhe
+  function encerrarCadastro(terminou = true) {
+    const { metaId } = cadastro;
+    cadastro = null;
+    trocarRota(terminou && metaPorId(metaId)?.principal ? '#hoje' : `#meta/${metaId}/${terminou ? 'plano' : 'identidade'}`);
+  }
+
+  async function deixarParaDepois() {
+    if (await terminarPasso()) encerrarCadastro(false);
+  }
+
+  $('#aba-cadastro').addEventListener('click', (e) => {
+    if (e.target.closest('#cadastro-continuar')) mudarPasso(1);
+    if (e.target.closest('#cadastro-voltar')) mudarPasso(-1);
+    if (e.target.closest('#cadastro-depois')) deixarParaDepois();
+  });
+
+  // ---------- autotestes ----------
+  // Rodam só com ?testes na URL: abra o console para ver o resultado
+  function rodarAutotestes() {
+    let ok = 0;
+    let falhas = 0;
+    const igual = (a, b, nome = '') => {
+      if (a === b) ok++; else { falhas++; console.error('autoteste falhou', nome, { recebido: a, esperado: b }); }
+    };
+    const igualJson = (a, b, nome) => igual(JSON.stringify(a), JSON.stringify(b), nome);
+
+    // dia do app
+    igual(isoLocal(new Date('2026-12-28T23:30')), '2026-12-28', 'isoLocal 23h30');
+    igual(isoLocal(inicioDoDia(new Date('2026-12-07T03:50'))), '2026-12-06', 'inicioDoDia 3h50');
+    igual(isoLocal(inicioDoDia(new Date('2026-12-07T04:00'))), '2026-12-07', 'inicioDoDia 4h');
+
+    // datas
+    igual(hojeDaMeta(new Date('2026-12-29T01:30')), '2026-12-28', 'dia 1h30');
+    igual(hojeDaMeta(new Date('2026-12-28T23:30')), '2026-12-28', 'dia 23h30');
+    igual(hojeDaMeta(new Date('2026-12-29T04:00')), '2026-12-29', 'dia 4h');
+    igual(somarDias('2026-12-31', 1), '2027-01-01', 'somarDias');
+    igual(diffDias('2027-01-05', '2027-12-28'), 357, 'diffDias');
+    igual(diaSemana('2027-01-03'), 7, 'domingo');
+    igual(segundaDe('2027-01-03'), '2026-12-28', 'segundaDe');
+    // rotinas e semana
+    const meta = { inicio: '2026-12-01', prazo: '2027-12-28' };
+    const seg = '2026-12-28';
+    const todos = [1, 2, 3, 4, 5, 6, 7];
+    igual(esperadasNaSemana({ inicio: seg, vezes_semana: 4 }, seg, meta, []), 4, 'esp 4x');
+    igual(esperadasNaSemana({ inicio: '2027-01-02', vezes_semana: 4 }, seg, meta, []), 2, 'esp sábado');
+    igual(esperadasNaSemana({ inicio: '2026-12-30', dias_semana: [1, 3, 5] }, seg, meta, []), 2, 'esp seg/qua/sex');
+    igual(esperadasNaSemana({ inicio: '2026-12-01', dias_semana: todos }, seg, meta, [{ inicio: '2026-12-30', fim: '2027-01-02' }]), 4, 'esp parada');
+    igual(esperadasNaSemana({ inicio: '2026-12-01', vezes_semana: 4 }, seg, meta, [{ inicio: '2026-12-20', fim: null }]), 0, 'esp parada aberta');
+    igual(esperadasNaSemana({ inicio: seg, vezes_semana: 4 }, seg, { inicio: '2027-01-01' }, []), 3, 'esp meta futura');
+    igual(rotinaNoDia({ inicio: seg, dias_semana: [1, 3, 5] }, '2026-12-29', meta, []), false, 'não aparece na terça');
+    const rotinas = [{ id: 't', inicio: seg, vezes_semana: 4 }, { id: 'd', inicio: seg, dias_semana: todos }];
+    const feitas = new Map([[`t|${seg}`, 5], [`d|${seg}`, 5], ['t|2027-01-04', 1]]);
+    igualJson(resumoSemana(rotinas, seg, meta, [], feitas), { fez: 9, total: 11 }, 'semana');
+    igual(constancia(rotinas, '2027-01-05', meta, [], feitas), 82, 'constância');
+    igual(constancia(rotinas, '2026-12-30', meta, [], feitas), null, 'primeira semana');
+    // versões de rotina
+    const v1 = { id: 'a', tipo: 'rotina', inicio: seg, fim: '2027-01-10', vezes_semana: 4 };
+    const v2 = { id: 'b', tipo: 'rotina', inicio: '2027-01-11', substitui_id: 'a', vezes_semana: 5 };
+    igual(agruparRotinas([v1, v2], '2027-01-06').length, 1, 'uma linha só');
+    igual(agruparRotinas([v1, v2], '2027-01-06')[0].futura.id, 'b', 'troca pendente');
+    igual(agruparRotinas([v1, v2], '2027-01-11')[0].atual.id, 'b', 'troca feita');
+    igual(agruparRotinas([v1], '2027-01-12')[0].encerrada, true, 'encerrada');
+    // etapas
+    const e = (id, posicao, prazo, concluida_em = null) => ({ id, posicao, prazo, concluida_em });
+    const situacoes = (lista, dia) => etapasDoDia(lista, dia).map((x) => `${x.etapa.id}:${x.situacao}`).join(' ');
+    igual(situacoes([e('x', 1, '2027-01-04'), e('y', 0, '2027-01-05'), e('z', 2, null)], '2027-01-05'), 'y:hoje x:atrasada', 'etapas urgentes');
+    igual(situacoes([e('x', 1, '2027-01-15'), e('y', 0, null)], '2027-01-05'), 'y:proxima', 'próxima etapa');
+    igual(situacoes([e('x', 0, null, '2027-01-05')], '2027-01-05'), 'x:feita', 'feita no dia');
+    igual(faltamNoDia(rotinas, [e('x', 0, '2027-01-05'), e('y', 1, null)], '2027-01-05', meta, [], new Set(['d|2027-01-05']), feitas), 2, 'faltam');
+    igual(faltamNoDia(rotinas, [], '2027-01-01', meta, [], new Set(['d|2027-01-01']), feitas), 0, 'semana cumprida não falta');
+    // progresso
+    igual(progressoNumero(90, 86, 80), 40, 'número desce');
+    igual(progressoNumero(90, 92, 80), 0, 'número voltou');
+    igual(progressoNumero(0, 9950, 10000), 99, 'número quase lá');
+    igual(progressoNumero(0, 12000, 10000), 100, 'número passou');
+    igualJson(tempoDaMeta({ inicio: '2026-12-28', prazo: '2027-12-28' }, '2027-01-05'), { passaram: 8, faltam: 357 }, 'tempo');
+    igualJson(tempoDaMeta({ inicio: '2026-12-28', prazo: null }, '2027-01-05'), { passaram: 8, faltam: null }, 'sem prazo');
+    igual(sequencia(new Set(['2026-12-26', '2026-12-27']), '2026-12-28'), 2, 'sequência até ontem');
+    // tela e entrada
+    igual(estadoHoje([]), 'sem-metas', 'hoje vazio');
+    igual(estadoHoje([{ status: 'ativa', principal: false }]), 'escolher', 'hoje escolher');
+    igual(estadoHoje([{ status: 'concluida', principal: false }]), 'sem-ativas', 'hoje sem ativas');
+    igual(estadoHoje([{ status: 'ativa', principal: true }]), 'principal', 'hoje principal');
+    igual(lerNumero('86,5'), 86.5, 'vírgula');
+    igual(lerNumero('10.000'), 10000, 'milhar');
+    igual(lerNumero('1.234,56'), 1234.56, 'milhar e vírgula');
+    igual(lerNumero('86.5'), 86.5, 'ponto decimal');
+    igual(lerNumero('0.500'), 0.5, 'zero ponto não é milhar');
+    igual(lerNumero('oitenta'), null, 'texto');
+    igual(textoFrequencia({ dias_semana: [5, 1, 3] }), 'seg, qua e sex', 'dias');
+    igual(textoFrequencia({ dias_semana: todos }), 'todos os dias', 'todo dia');
+    igual(textoFrequencia({ vezes_semana: 4 }), '4x por semana', 'vezes');
+    igual(lerRota('#access_token=abc'), null, 'volta do Google não é rota');
+    igual(lerRota('#meta/00000000-0000-0000-0000-000000000001').segmento, 'plano', 'rota padrão');
+    igual(somarMeses('2026-08-31', 6), '2027-02-28', 'somarMeses fim do mês');
+    igual(somarMeses('2026-12-28', 12), '2027-12-28', 'somarMeses 12');
+    igual(fmtNumero(10000), '10.000', 'fmtNumero milhar');
+    igual(fmtNumero(86.5), '86,5', 'fmtNumero decimal');
+
+    console.info(`autotestes: ${ok} ok, ${falhas} falhas`);
+  }
+  if (new URLSearchParams(location.search).has('testes')) rodarAutotestes();
+</script>
+</body>
+</html>
